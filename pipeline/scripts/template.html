@@ -87,9 +87,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .row.more-right{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
 .row:focus-within{-webkit-mask-image:none;mask-image:none}
 @media (hover:hover) and (pointer:fine){.row{scrollbar-width:thin;cursor:grab}.row::-webkit-scrollbar{display:block;height:6px}.row::-webkit-scrollbar-thumb{background:var(--ctl);border-radius:3px}}
-.scroller{position:relative}
-.scroller .arrow{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;min-height:30px;padding:0 0 3px;font-size:22px;line-height:1;z-index:1;box-shadow:0 1px 6px rgba(0,0,0,.25)}
-.arrow.prev{left:-6px}.arrow.next{right:-6px}
+.scroller{display:flex;align-items:center;gap:4px}
+.scroller>.row{flex:1;min-width:0}
+.scroller .arrow{display:none;flex:none;width:24px;height:36px;min-height:36px;padding:0 0 3px;font-size:20px;line-height:1;border-radius:8px}
+.scroller.over .arrow{display:inline-flex}
+.scroller .arrow:disabled{visibility:hidden}
+input::placeholder{color:var(--mut);opacity:1}
+.tools{flex-wrap:wrap;max-width:100%;justify-content:flex-end}
+.meta select{max-width:100%;min-width:0}
+@media (max-width:480px){header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:2px}header .t{display:contents}header>svg{grid-area:1/1;width:42px;height:42px}header h1{grid-area:1/2;align-self:center}#walletBtn{grid-area:1/3;font-size:14px;padding:6px 11px}header .t .muted{grid-area:2/1/auto/3;align-self:center}#themeBtn{grid-area:2/3;justify-self:end}}
 [hidden]{display:none!important}
 button.icon{width:40px;padding:0;flex:none}
 button.icon svg{width:20px;height:20px}
@@ -218,6 +224,7 @@ function matches(o,skipCat){
     if(S.bank&&o.b!==S.bank)return false;
     if(S.net&&!o.n.includes(S.net))return false;
     if(S.type&&!o.t.includes(S.type))return false;
+    if(S.type==='debit'&&(S.net?S.net==='amex':o.n.every(n=>n==='amex')))return false;   // Amex here is credit only
   }
   if(S.day&&!o.w.includes(S.day))return false;
   if(S.q){const h=(o.m+' '+o.o+' '+o.l+' '+o.d+' '+o.b).toLowerCase();if(!S.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
@@ -252,10 +259,10 @@ function offerEl(o){
   if(o.i)link(o.i,'View the offer poster');
   body.append(d);top.append(badge,body);a.append(top);return a;
 }
-const edge=r=>{const more=r.scrollLeft+r.clientWidth<r.scrollWidth-2,back=r.scrollLeft>2;r.classList.toggle('more-right',more);const w=r.parentElement;w.querySelector('.next').hidden=!more;w.querySelector('.prev').hidden=!back};
+const edge=r=>{const more=r.scrollLeft+r.clientWidth<r.scrollWidth-2,back=r.scrollLeft>2;r.classList.toggle('more-right',more);const w=r.parentElement;w.classList.toggle('over',more||back);w.querySelector('.next').disabled=!more;w.querySelector('.prev').disabled=!back;w.style.display=r.style.display};
 for(const r of document.querySelectorAll('.row')){
   const w=el('div','scroller');r.before(w);w.append(r);
-  for(const [cls,ch,dir] of [['prev','‹',-1],['next','›',1]]){const b=el('button','arrow '+cls,ch);b.type='button';b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.hidden=true;b.onclick=()=>r.scrollBy({left:dir*r.clientWidth*.7,behavior:'smooth'});w.append(b)}
+  for(const [cls,ch,dir] of [['prev','‹',-1],['next','›',1]]){const b=el('button','arrow '+cls,ch);b.type='button';b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.onclick=()=>r.scrollBy({left:dir*r.clientWidth*.7,behavior:'smooth'});w.append(b)}
 }
 for(const r of document.querySelectorAll('.row')){
   r.addEventListener('scroll',()=>edge(r),{passive:true});
@@ -295,7 +302,7 @@ function form(){
 }
 function mine(){
   const box=$('mine');box.replaceChildren();
-  cards.forEach((c,i)=>{const r=el('div','mine'),x=el('button','','Remove');x.setAttribute('aria-label','Remove '+label(c));x.onclick=()=>{cards.splice(i,1);store.set(cards);if(!cards.length)S.mine=false;mine();render()};const s=el('span');const p=bankImg(c.b),q=netImg(c.n);if(p)s.append(p);if(q)s.append(q);s.append(el('span','',label(c)));r.append(s,x);box.append(r)});
+  cards.forEach((c,i)=>{const r=el('div','mine'),x=el('button','','Remove');x.setAttribute('aria-label','Remove '+label(c));x.onclick=()=>{cards.splice(i,1);store.set(cards);if(!cards.length)S.mine=false;mine();render();const rest=box.querySelectorAll('button');(rest[Math.min(i,rest.length-1)]||$('wb')).focus()};const s=el('span');const p=bankImg(c.b),q=netImg(c.n);if(p)s.append(p);if(q)s.append(q);s.append(el('span','',label(c)));r.append(s,x);box.append(r)});
 }
 function openWallet(){form();mine();$('wallet').showModal()}
 $('walletBtn').onclick=openWallet;

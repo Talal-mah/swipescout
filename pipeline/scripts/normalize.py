@@ -1,4 +1,4 @@
-import json, re, datetime as dt, collections, os
+import html, json, re, datetime as dt, collections, os
 TODAY = dt.date.today()
 ALLNETS = {'Commercial Bank': ['visa', 'mastercard'], 'Nations Trust Bank': ['amex', 'mastercard'], 'HNB': ['visa', 'mastercard'],
            'Sampath Bank': ['visa', 'mastercard'], 'Seylan Bank': ['visa', 'mastercard'], 'NDB Bank': ['visa', 'mastercard'],
@@ -83,19 +83,19 @@ def tiers_of(s, bank):
 def category(c, merchant, offer):
     k = c.lower()
     table = [('din|restaur', 'Dining'), ('hotel|lodging|leisure|local-travel', 'Hotels'), ('travel', 'Travel'), ('super ?market|super_mark', 'Supermarkets'),
-             ('jewel', 'Jewellery'), ('cloth|fashion|style|shoes|kiddies', 'Fashion'), ('home|electr|solar|furnit', 'Home & Electronics'),
+             ('jewel', 'Jewellery'), ('cloth|fashion|(?<!life)style|shoes|kiddies', 'Fashion'), ('home|electr|solar|furnit', 'Home & Electronics'),
              ('health|wellness|salon|hospital', 'Health & Beauty'), ('online', 'Online'), ('auto', 'Auto'),
              ('install|instal|pay-plans|zero-plans|ipp', 'Instalments')]
     for p, v in table:
         if re.search(p, k): return v
     m = (merchant + ' ' + offer).lower()
-    for p, v in [(r'restaurant|caf[eé]|coffee|pizza|burger|kitchen|dine|dining|bakery|buffet', 'Dining'),
+    for p, v in [(r'restaurant|bistro|caf[eé]|coffee|pizza|burger|kitchen|dine|dining|bakery|buffet', 'Dining'),
                  (r'hotel|resort|villa|retreat', 'Hotels'), (r'instal?ment|settlement plan', 'Instalments'),
                  (r'jewel', 'Jewellery'), (r'hospital|clinic|optic|spa\b|salon', 'Health & Beauty')]:
         if re.search(p, m): return v
     return 'Other'
 
-def tidy(s): return re.sub(r'\s+', ' ', s or '').strip(' -–|')
+def tidy(s): return re.sub(r'\s+', ' ', html.unescape(s or '')).strip(' -–|')
 
 def norm(n): return re.sub(r'[^a-z0-9]', '', re.sub(r'\b(restaurant|the|colombo|hotel)\b', '', n.lower()))
 
@@ -108,9 +108,16 @@ out = []; dropped = collections.Counter()
 def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, loc='', days=None, image=''):
     merchant, offer = tidy(re.sub(r'^.*?\}\}">', '', merchant)), tidy(offer)
     if not merchant or not offer: dropped['blank'] += 1; return
+    if bank == 'Nations Trust Bank' and re.search(r' Offers$', merchant): dropped['area summary page'] += 1; return
+    if re.search(r' Offers$', merchant) and offer == 'Card offer': dropped['area summary page'] += 1; return
+    if re.match(r'https?://', merchant): merchant = re.sub(r'^https?://(www\.)?', '', merchant).rstrip('/')
+    elif re.search(r'^(screenshot\b.*|[\d\W_]+|visa|.*\.(jpe?g|png))$', merchant, re.I):
+        merchant = offer if len(offer) <= 48 else offer[:48].rsplit(' ', 1)[0] + '…'
+    named = [n for n, p in (('mastercard', r'master ?card'), ('visa', r'\bvisa\b'), ('amex', r'american express|\bamex\b')) if re.search(p, offer, re.I)]
+    if len(named) == 1 and named[0] in nets: nets = named
     cat = {'Supermarket': 'Supermarkets', 'Installments': 'Instalments', 'Electronics & Home': 'Home & Electronics', 'Shopping': 'Other'}.get(cat, cat)
     if end and end < TODAY: dropped['expired ' + bank] += 1; return
-    pcts = [int(x) for x in re.findall(r'(\d{1,2})\s?%', offer) if int(x) > 0]
+    pcts = [int(v) if v == int(v) else v for v in (float(x) for x in re.findall(r'(?<![\d.])(\d{1,3}(?:\.\d+)?)\s?%', offer)) if 0 < v <= 100]
     out.append(dict(b=bank, m=merchant, o=offer[:200], c=cat, u=url, n=nets, t=types, r=tiers,
                     e=end.isoformat() if end else '', v=tidy(valid)[:110], d=tidy(note)[:260], l=tidy(loc)[:60],
                     w=days if days is not None else weekdays(offer + ' ' + valid, note), p=max(pcts) if pcts else 0, i=image))
@@ -126,7 +133,7 @@ for r in load('combank'):
     st = r.get('start', '')
     note = r['detail']
     if st and st > TODAY.isoformat(): note = f'Starts {dt.date.fromisoformat(st):%d %b}. ' + note
-    days = r['days'].split(',') if r['days'] else []
+    days = r['days'].split(',') if r['days'] else None
     emit('Commercial Bank', r['merchant'], r['offer'], r['cat'], r['url'], nets, types, tiers,
          dt.date.fromisoformat(r['end']), '', note, days=days, image=r['image'])
 
@@ -269,6 +276,14 @@ for x in out:
         y = seen[k]; y['t'] = sorted(set(y['t'] + x['t'])); dropped['duplicate'] += 1
     else:
         seen[k] = x; final.append(x)
+# same offer listed once per card network: show it once with all its networks
+merged = {}
+for x in final:
+    k = (x['b'], norm(x['m']), x['o'].lower(), x['c'], tuple(x['t']), tuple(x['r']), x['e'], tuple(x['w']))
+    if k in merged:
+        y = merged[k]; y['n'] = sorted(set(y['n'] + x['n'])); dropped['same offer, other network'] += 1
+    else: merged[k] = x
+final = list(merged.values())
 json.dump(final, open('offers.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(final), os.path.getsize('offers.json'))
 print(dict(collections.Counter(x['b'] for x in final)))
