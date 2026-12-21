@@ -1,0 +1,279 @@
+import json, re, datetime as dt, collections, os
+TODAY = dt.date.today()
+ALLNETS = {'Commercial Bank': ['visa', 'mastercard'], 'Nations Trust Bank': ['amex', 'mastercard'], 'HNB': ['visa', 'mastercard'],
+           'Sampath Bank': ['visa', 'mastercard'], 'Seylan Bank': ['visa', 'mastercard'], 'NDB Bank': ['visa', 'mastercard'],
+           'Bank of Ceylon': ['visa', 'mastercard'], 'DFCC Bank': ['visa', 'mastercard'], "People's Bank": ['visa', 'mastercard']}
+MON = {m: i + 1 for i, m in enumerate('jan feb mar apr may jun jul aug sep oct nov dec'.split())}
+MRE = r'(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*'
+
+def dates(s):
+    out = []
+    def add(y, m, d):
+        try: out.append(dt.date(int(y), MON[m[:3].lower()], int(d)))
+        except (ValueError, KeyError): pass
+    for d, m, y in re.findall(r'(\d{1,2})\s*(?:st|nd|rd|th)?\s*(?:of\s+)?%s\.?,?\s*(20\d\d)' % MRE, s, re.I): add(y, m, d)
+    for m, d, y in re.findall(r'%s\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(20\d\d)' % MRE, s, re.I): add(y, m, d)
+    for y, m, d in re.findall(r'(20\d\d)-(\d\d)-(\d\d)', s):
+        try: out.append(dt.date(int(y), int(m), int(d)))
+        except ValueError: pass
+    return out
+
+DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+DAY = r'\b(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?s?\b'
+def day_index(w): return [d.lower() for d in DAYS].index(w[:3].lower())
+def days_in(s, strict):
+    """Weekdays named by the text. strict = long T&C text, where a day must be worded as a condition."""
+    if re.search(r'other days|all days|any day|daily|7 days', s, re.I): return set()
+    found, spans = set(), []
+    def skipped(i):
+        before = s[max(0, i - 45):i]
+        return re.search(r'not (valid|applicable)|except|exclud|call|hotline|contact|open', before, re.I)
+    for m in re.finditer(r'(' + DAY + r')\s*(?:to|till|until|-|–)\s*(' + DAY + r')', s, re.I):
+        spans.append(m.span())
+        if skipped(m.start()): continue
+        x, y = day_index(m.group(1)), day_index(m.group(2))
+        found |= {DAYS[(x + k) % 7] for k in range((y - x) % 7 + 1)}
+    for m in re.finditer(DAY, s, re.I):
+        if any(p <= m.start() < q for p, q in spans) or skipped(m.start()): continue
+        w, before, after = m.group(0), s[max(0, m.start() - 25):m.start()], s[m.end():m.end() + 20]
+        if w.lower() in ('sat', 'sun', 'wed') and not w[0].isupper(): continue   # ordinary words
+        listed = re.search(DAY + r'\s*(,|&|and)\s*$', before, re.I) or re.match(r'\s*(,|&|and)\s*' + DAY, after, re.I)
+        worded = (w.lower().endswith('days') or listed or re.search(r'(every|on|only|each|\()\s*$', before, re.I)
+                  or re.match(r'\s*(only|brunch|lunch|dinner|buffet|offer|\))', after, re.I))
+        if not w.lower().rstrip('s').endswith('day') and not (listed or re.search(r'(every|on)\s+$', before, re.I)): continue   # "Sun Siyam"
+        if worded or not strict: found.add(DAYS[day_index(w)])
+    if not strict or re.search(r'(valid|only|on|during)\W+(\w+\W+)?week(day|end)|week(day|end)s? only', s, re.I):
+        if re.search(r'\bweekends?\b', s, re.I): found |= {'Sat', 'Sun'}
+        if re.search(r'\bweekdays?\b', s, re.I) and not spans: found |= set(DAYS[:5])
+    return found
+def weekdays(headline, detail=''):
+    found = days_in(headline, False) or days_in(detail, True)
+    return [] if len(found) == 7 else [d for d in DAYS if d in found]   # all week = not day-specific
+
+def nets_of(s, bank):
+    s = s.lower(); n = []
+    if re.search(r'american express|amex', s): n.append('amex')
+    if re.search(r'master ?card', s): n.append('mastercard')
+    if re.search(r'\bvisa\b', s): n.append('visa')
+    if re.search(r'\bjcb\b', s): n.append('jcb')
+    return n or ALLNETS[bank]
+
+def types_of(s):
+    s = s.lower(); t = []
+    if 'credit' in s: t.append('credit')
+    if 'debit' in s: t.append('debit')
+    return t or ['credit']
+
+def tiers_of(s, bank):
+    s = s.lower(); t = []
+    if re.search(r'\ball\b[^.]{0,40}(american express|credit|cards)', s) and not re.search(r'infinite|world|signature|explorer', s):
+        return []
+    if bank == 'Nations Trust Bank':
+        for k, p in [('explorer', r'explorer'), ('platinum', r'platinum'), ('gold', r'\bgold\b'), ('magnet', r'magnet'),
+                     ('srilankan', r'sri ?lankan airlines'), ('private', r'private banking'), ('world', r'mastercard world|world mastercard')]:
+            if re.search(p + r'[^.]{0,80}card', s): t.append('premium' if k == 'world' else k)
+    else:
+        if re.search(r'infinite|signature|world (master|card|credit)|mastercard world|premium (credit )?card', s): t.append('premium')
+        if 'prestige' in s and bank == 'Commercial Bank': t.append('prestige')
+        if 'anagi' in s: t.append('anagi')
+        if 'priority circle' in s: t.append('priority')
+        if t and re.search(r'\b(gold|classic|titanium)\b|platinum(?! ultramiles)', s): t.append('standard')
+    return t
+
+def category(c, merchant, offer):
+    k = c.lower()
+    table = [('din|restaur', 'Dining'), ('hotel|lodging|leisure|local-travel', 'Hotels'), ('travel', 'Travel'), ('super ?market|super_mark', 'Supermarkets'),
+             ('jewel', 'Jewellery'), ('cloth|fashion|style|shoes|kiddies', 'Fashion'), ('home|electr|solar|furnit', 'Home & Electronics'),
+             ('health|wellness|salon|hospital', 'Health & Beauty'), ('online', 'Online'), ('auto', 'Auto'),
+             ('install|instal|pay-plans|zero-plans|ipp', 'Instalments')]
+    for p, v in table:
+        if re.search(p, k): return v
+    m = (merchant + ' ' + offer).lower()
+    for p, v in [(r'restaurant|caf[eé]|coffee|pizza|burger|kitchen|dine|dining|bakery|buffet', 'Dining'),
+                 (r'hotel|resort|villa|retreat', 'Hotels'), (r'instal?ment|settlement plan', 'Instalments'),
+                 (r'jewel', 'Jewellery'), (r'hospital|clinic|optic|spa\b|salon', 'Health & Beauty')]:
+        if re.search(p, m): return v
+    return 'Other'
+
+def tidy(s): return re.sub(r'\s+', ' ', s or '').strip(' -–|')
+
+def norm(n): return re.sub(r'[^a-z0-9]', '', re.sub(r'\b(restaurant|the|colombo|hotel)\b', '', n.lower()))
+
+def load(n):
+    p = f'data_{n}.json'
+    return json.load(open(p)) if os.path.exists(p) else []
+
+out = []; dropped = collections.Counter()
+
+def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, loc='', days=None, image=''):
+    merchant, offer = tidy(re.sub(r'^.*?\}\}">', '', merchant)), tidy(offer)
+    if not merchant or not offer: dropped['blank'] += 1; return
+    cat = {'Supermarket': 'Supermarkets', 'Installments': 'Instalments', 'Electronics & Home': 'Home & Electronics', 'Shopping': 'Other'}.get(cat, cat)
+    if end and end < TODAY: dropped['expired ' + bank] += 1; return
+    pcts = [int(x) for x in re.findall(r'(\d{1,2})\s?%', offer) if int(x) > 0]
+    out.append(dict(b=bank, m=merchant, o=offer[:200], c=cat, u=url, n=nets, t=types, r=tiers,
+                    e=end.isoformat() if end else '', v=tidy(valid)[:110], d=tidy(note)[:260], l=tidy(loc)[:60],
+                    w=days if days is not None else weekdays(offer + ' ' + valid, note), p=max(pcts) if pcts else 0, i=image))
+
+for r in load('combank'):
+    s = r['cards']
+    tiers = []
+    if 'Premium' in s: tiers = ['premium']
+    if 'Prestige Credit' in s: tiers = ['prestige']
+    if 'Anagi' in s: tiers = ['anagi']
+    nets = ['jcb'] if 'JCB' in s else ['mastercard'] if s.startswith('ComBank Mastercard') else ['visa'] if s.startswith('ComBank Visa') else ['visa', 'mastercard']
+    types = types_of(s) if 'Premium Cards' not in s else ['credit']
+    st = r.get('start', '')
+    note = r['detail']
+    if st and st > TODAY.isoformat(): note = f'Starts {dt.date.fromisoformat(st):%d %b}. ' + note
+    days = r['days'].split(',') if r['days'] else []
+    emit('Commercial Bank', r['merchant'], r['offer'], r['cat'], r['url'], nets, types, tiers,
+         dt.date.fromisoformat(r['end']), '', note, days=days, image=r['image'])
+
+# Amex listing (Nations Trust issues American Express in Sri Lanka)
+amex_keys = set()
+for r in load('amex'):
+    d = r['detail']
+    d = d.split('TERMS & CONDITIONS', 1)[-1]
+    d = re.split(r'General Terms|Terms and [Cc]onditions|For reservation', d)[0]
+    merchant = r['merchant']
+    if re.search(r'companion', merchant, re.I):
+        m = re.search(r'Free at (.*?) with your', d, re.I)
+        if m: merchant = m.group(1)
+    cat = category(r['cat'], merchant, r['offer'])
+    ds = dates(r['valid']) or dates(d)
+    head = d[:260]
+    types = ['credit', 'debit'] if re.search(r'debit', head, re.I) else ['credit']
+    amex_keys.add(norm(merchant))
+    emit('Nations Trust Bank', merchant, r['offer'], cat, r['url'], ['amex'], ['credit'], ['corporate'] if r['cat'] == 'corporate-card-offers' else tiers_of(head, 'Nations Trust Bank'),
+         max(ds) if ds else None, r['valid'], d, r['loc'])
+
+for r in load('ntb'):
+    d = r['detail'].split('Read Page Promotions ', 1)[-1]
+    d = re.split(r'Special Terms|General Terms|Terms (?:and|&) [Cc]onditions', d)[0]
+    body = d.split(r['offer'])[-1].strip() or d
+    head = body[:300]
+    cat = category(r['cat'], r['merchant'], r['offer'])
+    nets = nets_of(head, 'Nations Trust Bank')
+    nets = [n for n in nets if n in ('amex', 'mastercard')] or ['amex', 'mastercard']
+    named = nets_of(r['offer'], 'Nations Trust Bank') if re.search(r'american express|amex|master ?card', r['offer'], re.I) else None
+    if named: nets = [n for n in named if n in ('amex', 'mastercard')]
+    k = norm(r['merchant'])
+    if 'amex' in nets and any(k == a or (min(len(k), len(a)) >= 6 and (k.startswith(a) or a.startswith(k))) for a in amex_keys):
+        nets = [n for n in nets if n != 'amex']
+        if not nets: dropped['duplicate of amex listing'] += 1; continue
+    ds = dates(r['valid']) or dates(head)
+    emit('Nations Trust Bank', r['merchant'], r['offer'], cat, r['url'], nets, types_of(head), tiers_of(head, 'Nations Trust Bank'),
+         max(ds) if ds else None, r['valid'], body)
+
+for r in load('hnb'):
+    s = r['cards']
+    d = r['detail']
+    note = re.sub(r'^Merchant:.*?Offer:\s*', '', d)
+    note = re.split(r'Eligibility|Special Terms|HNB INSTAL', note)[0]
+    end = dates(r['end'])
+    types = types_of(s)
+    emit('HNB', r['merchant'], r['offer'], category(r['cat'], r['merchant'], r['offer']), r['url'], nets_of(s, 'HNB'), types,
+         tiers_of(s, 'HNB'), max(end) if end else None, '', note)
+
+SPCAT = {'super_markets': 'supermarket', 'Electronics_and_Furniture': 'electronics', 'Premium_Offers': '', 'VISA_Offers': '', 'Mastercard_Offers': '', 'wepay': '', 'Other': '', 'travel_and_leisure': 'travel'}
+for _, i, cat, m, off, who, per, exp, city in load('sampath'):
+    if m.startswith('Seasonal Card Offers'): dropped['sampath booklet'] += 1; continue
+    generic = m.startswith(('Exclusive Offers', '0%', '6 & 12'))
+    ds = dates(per)
+    end = max(ds) if ds else (dt.datetime.utcfromtimestamp(int(exp) / 1000 + 19800).date() if exp else None)
+    if ds and exp:
+        end = max(end, dt.datetime.utcfromtimestamp(int(exp) / 1000 + 19800).date()) if end < TODAY else end
+    nets = nets_of(who, 'Sampath Bank')
+    merchant = m.strip()
+    offer = off if not generic else (m if m.startswith(('0%', '6 &')) else off)
+    if m.startswith(('0%', '6 &')): merchant, offer = m.replace('0% Interest Extended Settlement Plan for ', '').replace('0% interest Extended Settlement Plan for ', '').rstrip('.'), off
+    emit('Sampath Bank', merchant, offer, category(SPCAT.get(cat, cat), m, off), f'https://www.sampath.lk/sampath-cards/credit-card-offer/{i}',
+         nets, types_of(who), tiers_of(who, 'Sampath Bank'), end, per, who, city)
+
+for r in load('seylan'):
+    s = r['offer'] + ' ' + r['detail'][:500]
+    ds = dates(r['valid']) or dates(r['detail'][:600])
+    emit('Seylan Bank', r['merchant'].title() if r['merchant'].isupper() else r['merchant'], r['offer'],
+         category(r['cat'], r['merchant'], r['offer']), r['url'], ['visa', 'mastercard'], types_of(r['offer']), tiers_of(r['offer'], 'Seylan Bank'),
+         max(ds) if ds else None, r['valid'], r['offer'])
+
+for r in load('ndb'):
+    ds = dates(r['valid'])
+    s = r['offer'] + ' ' + r['cards']
+    nets = ['visa'] if r['cat'] == 'visa-offers' else ['visa', 'mastercard']
+    emit('NDB Bank', r['merchant'], r['offer'], category(r['cat'], r['merchant'], r['offer']), r['url'], nets, types_of(r['cards']),
+         tiers_of(s, 'NDB Bank'), max(ds) if ds else None, r['valid'], r['cards'])
+
+for r in load('boc'):
+    ds = dates(r['valid'])
+    nets = ['mastercard'] if r['cat'] == 'mastercard-offers' else ['visa'] if r['cat'] == 'visa-offers' else ['visa', 'mastercard']
+    off = r['offer']
+    short = r['detail'].split('|')[0].replace('*', '')
+    emit('Bank of Ceylon', r['merchant'], off, category(r['cat'], r['merchant'], off), r['url'], nets, types_of(off),
+         tiers_of(off, 'Bank of Ceylon'), max(ds) if ds else None, '', short, r['loc'])
+
+for r in load('peoples'):
+    ds = dates(r['valid'])
+    badge = r['offer']
+    off = (badge + ' off' if re.fullmatch(r'\d+%', badge) else badge) or 'Card offer'
+    nets = ['visa'] if r['cat'] == 'visa' else ['mastercard'] if r['cat'] == 'mastercard' else ['visa', 'mastercard']
+    name = re.sub(r'\s*[–-]\s*(\d+%.*)?(Credit|Debit)\s*$', '', r['merchant'])
+    emit("People's Bank", name, off, category(r['cat'], name, off), r['url'], nets, types_of(r['cards']), [],
+         max(ds) if ds else None, r['valid'], r['detail'])
+
+# Nations Trust regional pages: add only merchants not already listed for that card network
+have = {}
+for x in out:
+    if x['b'] == 'Nations Trust Bank':
+        h = have.setdefault(norm(x['m']), {'n': set(), 'c': x['c']}); h['n'] |= set(x['n'])
+regional = {}
+for r in load('ntbregional'):
+    head = r['offer'] + ' ' + r['detail'][:300]
+    if '%' not in head and not re.search(r'instal|saving|offer', head, re.I): dropped['regional not an offer'] += 1; continue
+    nets = [n for n in nets_of(head, 'Nations Trust Bank') if n in ('amex', 'mastercard')] or ['amex', 'mastercard']
+    name = r['merchant'].title() if r['merchant'].isupper() else r['merchant']
+    k = norm(name)
+    known = have.get(k)
+    if known and set(nets) <= known['n']: dropped['regional already listed'] += 1; continue
+    key = (k, r['offer'].lower())
+    if key in regional:
+        if r['loc'] not in regional[key]['loc']: regional[key]['loc'] += ', ' + r['loc']
+        continue
+    ds = dates(r['detail'])
+    cat = known['c'] if known else category('', name, r['offer'])
+    regional[key] = dict(merchant=name, offer=r['offer'], cat=cat, url=r['url'], nets=nets, loc=r['loc'], detail=r['detail'], end=max(ds) if ds else None, head=head)
+for x in regional.values():
+    emit('Nations Trust Bank', x['merchant'], x['offer'], x['cat'], x['url'], x['nets'], types_of(x['head']), tiers_of(x['head'], 'Nations Trust Bank'),
+         x['end'], '', x['detail'], x['loc'])
+
+DFCC = {'supermarket': 'Supermarkets', 'dining': 'Dining', 'online': 'Online', 'easy-payment': 'Instalments', 'clothing': 'Fashion', 'footwear': 'Fashion',
+        'hotels': 'Hotels', 'appliances': 'Home & Electronics', 'gifts': 'Jewellery', 'jewellery': 'Jewellery', 'health': 'Health & Beauty',
+        'optician': 'Health & Beauty', 'kids': 'Fashion', 'travel': 'Travel', 'autocare': 'Auto'}
+for r in load('dfcc'):
+    slug = r['cat']
+    cat = next((v for k, v in DFCC.items() if k in slug), None) or category('', r['merchant'], r['offer'])
+    nets = ['visa'] if slug.startswith('visa') else ['mastercard'] if slug.startswith('mastercard') else ['visa', 'mastercard']
+    tiers = ['premium'] if 'pinnacle' in slug else ['garusaru'] if 'garusaru' in slug else ['teen'] if 'teen' in slug else tiers_of(r['offer'], 'DFCC Bank')
+    ds = dates(r['valid'])
+    name = re.sub(r'(?i)\b(logo|image|banner)\b|\(\d+\)|[_]+', ' ', r['merchant']).strip()
+    m = re.search(r"\b(?:at|At|from) ((?:[A-Z&][\w'’&.-]*)(?: (?:[A-Z&(0-9][\w'’&.()-]*|by|of|and|the|de))*)", r['offer'])
+    if m and not re.match(r'(DFCC|Standard|The Time|Selected|All|Any)\b', m.group(1)): name = re.sub(r'[.\s]+Offer$', '', m.group(1)).rstrip('. -')
+    elif name.islower(): name = name.title()
+    emit('DFCC Bank', name, re.sub(r'(?i)\.?\s*(this )?offer (is )?(valid|applicable) (on|for) (all )?(DFCC|Standard).*$', '', r['offer']), cat, r['url'], nets, types_of(r['cards']), tiers, max(ds) if ds else None, r['valid'], r['offer'])
+
+seen = {}; final = []
+for x in out:
+    k = (x['b'], norm(x['m']), x['o'].lower(), tuple(x['n']), x['e'], x['c'] == 'Dining', tuple(x['r']))
+    if k in seen:
+        y = seen[k]; y['t'] = sorted(set(y['t'] + x['t'])); dropped['duplicate'] += 1
+    else:
+        seen[k] = x; final.append(x)
+json.dump(final, open('offers.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print(len(final), os.path.getsize('offers.json'))
+print(dict(collections.Counter(x['b'] for x in final)))
+print('dining', dict(collections.Counter(x['b'] for x in final if x['c'] == 'Dining')))
+print(dict(collections.Counter(x['c'] for x in final)))
+print(dict(dropped))
+print('no end date', dict(collections.Counter(x['b'] for x in final if not x['e'])))
+print('tiered', collections.Counter((x['b'], tuple(x['r'])) for x in final if x['r']).most_common(14))

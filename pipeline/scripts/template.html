@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SwipeScout">
+<link rel="apple-touch-icon" href="__TOUCH__">
+<meta name="theme-color" content="#e8f2f1">
+<meta name="color-scheme" content="light">
+<title>SwipeScout</title>
+<meta name="claude:search" content="A card offer finder for Sri Lankan credit and debit cards. Filter dining, hotel and shopping offers by bank and card, or save your own cards to see which one to use. Mobile-first list with search.">
+<style>
+:root{color-scheme:light;--bg:#e8f2f1;--card:#fff;--ink:#17211d;--mut:#4f5a55;--line:#cbdcda;--ctl:#6c7874;--acc:#0b6b50;--accink:#fff;--warn:#94400b}
+html{scroll-padding-top:140px;background:#e8f2f1}
+:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.note{border:2px solid var(--warn);border-radius:12px;padding:10px 12px;margin:10px 0}
+#list h2{grid-column:1/-1;margin:14px 0 0}
+h3{font-size:inherit;margin:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:11px;padding:calc(14px + env(safe-area-inset-top)) 0 8px}
+header svg{width:46px;height:46px;border-radius:12px;flex:none}
+header .t{flex:1;min-width:0}
+h1{font-size:21px;margin:0;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:17px;margin:0 0 4px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ctl);background:var(--card);border-radius:999px;padding:7px 13px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+input[type=search],select{width:100%;border:1px solid var(--ctl);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.sticky{position:sticky;top:0;background:var(--bg);z-index:2;padding:calc(6px + env(safe-area-inset-top)) 0 2px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:5px 3px;scrollbar-width:none;align-items:center}
+.row::-webkit-scrollbar{display:none}
+.row button{white-space:nowrap;flex:none}
+.row .lab{flex:none;color:var(--mut);font-size:12px;width:36px}
+.row{scroll-padding:8px}
+.cat{--c:#5f6b66}
+.cat svg{width:18px;height:18px;color:var(--c)}
+button.cat.on{background:var(--c);border-color:var(--c);color:#fff}
+button.cat.on svg{color:#fff}
+.logo{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:5px;padding:2px;flex:none}
+.logo.wide{width:56px}
+.net{height:20px;width:34px;object-fit:contain;background:#fff;border-radius:4px;padding:2px 3px;border:1px solid #ddd;flex:none}
+.days button{min-width:46px;flex-direction:column;gap:0;border-radius:12px;padding:4px 9px;line-height:1.15}
+.days small{font-size:11px}
+.muted{color:var(--mut);font-size:13px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 8px;gap:10px}
+.tools{display:flex;gap:8px;align-items:center;margin-left:auto}
+.meta{flex-wrap:wrap}
+.tools button{font-size:14px;min-height:38px;padding:5px 12px;white-space:nowrap}
+.meta select{width:auto;font-size:14px;min-height:38px;padding:5px 8px}
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+@media (min-width:640px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:360px){body{font-size:14px}.badge{width:52px!important;height:52px!important}}
+.offer{--c:#5f6b66;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;padding:12px 13px;min-width:0}
+.top{display:flex;gap:11px}
+.badge{flex:none;width:58px;height:58px;border-radius:14px;background:color-mix(in srgb,var(--c) 9%,#fff);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:18px;line-height:1.1;text-align:center}
+.badge small{font-size:11px;font-weight:700}
+.badge svg{width:22px;height:22px}
+.body{min-width:0;flex:1;overflow-wrap:anywhere}
+.name{font-weight:650;display:flex;gap:6px;align-items:flex-start}
+.name svg{width:17px;height:17px;color:var(--c);flex:none;margin-top:2px}
+.by{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tag{font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--mut);display:inline-flex;align-items:center;gap:5px}
+.tag.use{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600;padding:3px 7px}
+.tag.warn{color:var(--warn);border-color:var(--warn)}
+details{margin-top:6px;font-size:13px}
+summary{color:var(--acc);cursor:pointer;padding:5px 0}
+details p{margin:6px 0;color:var(--mut)}
+a{color:var(--acc)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);width:min(520px,94vw);max-height:88vh;max-height:88dvh;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.grid{display:grid;gap:8px;margin:10px 0}
+.mine{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
+.mine span{display:flex;gap:7px;align-items:center;min-width:0}
+.empty{grid-column:1/-1;text-align:center;padding:36px 10px;color:var(--mut)}
+.wide-btn{width:100%}
+#more{margin-top:10px}
+.row.more-right{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.row:focus-within{-webkit-mask-image:none;mask-image:none}
+@media (hover:hover) and (pointer:fine){.row{scrollbar-width:thin;cursor:grab}.row::-webkit-scrollbar{display:block;height:6px}.row::-webkit-scrollbar-thumb{background:#9db8b4;border-radius:3px}}
+</style>
+<style id="nojscss">.js{display:none!important}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b6b50"/><stop offset="1" stop-color="#0a4f66"/></linearGradient></defs><rect width="180" height="180" fill="url(#a-bg)"/><g transform="rotate(-12 80 86)"><rect x="28" y="50" width="104" height="70" rx="10" fill="#fff"/><rect x="28" y="64" width="104" height="13" fill="#0a4f66"/><rect x="40" y="92" width="18" height="13" rx="3" fill="#f4b942"/></g><circle cx="116" cy="108" r="26" fill="#e8f2f1" fill-opacity=".35" stroke="#e4572e" stroke-width="10"/><path d="M134 127l20 20" stroke="#e4572e" stroke-width="13" stroke-linecap="round"/><path d="M110 98l4 8 8 2-8 2-4 8-4-8-8-2 8-2z" fill="#f4b942"/></svg><div class="t"><h1>SwipeScout</h1><div class="muted">Card offers in Sri Lanka · __DATE__</div></div>
+    <button id="walletBtn" class="js">My cards</button>
+  </header>
+  <main>
+  <p class="note" id="nojs"><strong>This preview cannot run the app</strong>, so search and filters are off. Dining offers are listed below, by bank. For filters and all categories, open the SwipeScout web link in Safari or Chrome.</p>
+  <div class="sticky js">
+    <input type="search" id="q" aria-label="Search offers" placeholder="Search a restaurant, hotel, shop or area" autocomplete="off">
+    <div class="row" id="cats" role="group" aria-label="Category"></div>
+  </div>
+  <div class="js">
+    <div class="row days" id="days" role="group" aria-label="Day of the week"></div>
+    <div class="row" id="banks" role="group" aria-label="Bank"></div>
+    <div class="row" id="nets" role="group" aria-label="Card network"></div>
+    <div class="row" id="types" role="group" aria-label="Credit or debit"></div>
+  </div>
+  <div class="meta js">
+    <span class="muted" id="count" role="status"></span>
+    <div class="tools"><button id="mineBtn"></button><select id="sort" aria-label="Sort offers"><option value="p">Biggest discount</option><option value="e">Ending soonest</option><option value="m">Name A–Z</option></select></div>
+  </div>
+  <h2 class="sr">Offers</h2>
+  <div id="list">__STATIC__</div>
+  <button id="more" class="wide-btn js">Show more</button>
+  </main>
+  <p class="muted">Personal project, not affiliated with any bank or card company; names and logos belong to their owners. Offers were collected from the banks' public websites on __DATE__ and can change or contain reading errors. Check the bank's page and ask the merchant before you pay.</p>
+</div>
+
+<dialog id="wallet" aria-labelledby="wh">
+  <h2 id="wh">My cards</h2>
+  <div class="muted">Add the cards you can use. Saved on this device only.</div>
+  <div class="grid" id="mine"></div>
+  <div class="grid">
+    <select id="wb" aria-label="Bank"></select>
+    <select id="wn" aria-label="Card network"></select>
+    <select id="wt" aria-label="Credit or debit"></select>
+    <select id="wr" aria-label="Card level"></select>
+    <button id="add">Add this card</button>
+  </div>
+  <button id="done" class="on wide-btn">Done</button>
+</dialog>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+document.getElementById('nojs').remove();document.getElementById('nojscss').remove();
+const LOGO=__LOGOS__;
+const O=JSON.parse(document.getElementById('data').textContent);
+const TODAY=new Date(); TODAY.setHours(0,0,0,0);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][TODAY.getDay()];
+const BANKS=['Commercial Bank','Nations Trust Bank','HNB','Sampath Bank','Seylan Bank','NDB Bank','DFCC Bank','Bank of Ceylon',"People's Bank"].filter(b=>O.some(o=>o.b===b));
+const NET={amex:'American Express',visa:'Visa',mastercard:'Mastercard',jcb:'JCB / LankaPay'};
+const CATS=['Dining','Hotels','Supermarkets','Travel','Fashion','Jewellery','Health & Beauty','Home & Electronics','Online','Auto','Instalments','Other'];
+const TIER={garusaru:'Garusaru (senior)',teen:'Teen',corporate:'Corporate',standard:'Classic / Gold / Platinum',premium:'Signature / Infinite / World',prestige:'Prestige',anagi:'Anagi (women\'s)',priority:'Priority Circle',gold:'Gold',platinum:'Platinum',explorer:'Explorer',magnet:'Magnet',srilankan:'SriLankan Airlines Platinum',private:'Private Banking'};
+const bankNets=b=>b==='Commercial Bank'?['visa','mastercard','jcb']:b==='Nations Trust Bank'?['amex','mastercard']:b==='Sampath Bank'?['visa','mastercard','amex']:['visa','mastercard'];
+function tiersFor(b,n){
+  if(b==='Nations Trust Bank') return n==='amex'?['gold','platinum','explorer','magnet','srilankan','private','corporate']:['standard','premium','private'];
+  if(b==='Sampath Bank'&&n==='amex') return ['platinum'];
+  const t=['standard','premium'];
+  if(b==='Commercial Bank') t.push('prestige','anagi');
+  if(b==='HNB') t.push('priority');
+  if(b==='DFCC Bank') t.push('garusaru','teen');
+  if(b==='Nations Trust Bank') t.push('corporate');
+  return t;
+}
+const store={get(){try{return JSON.parse(localStorage.getItem('swipescout.cards'))||[]}catch(e){return[]}},set(v){try{localStorage.setItem('swipescout.cards',JSON.stringify(v))}catch(e){}}};
+let cards=store.get();
+const S={cat:'Dining',bank:'',net:'',type:'',mine:cards.length>0,day:'',q:'',sort:'p',limit:40};
+const short=b=>b==='DFCC Bank'?'DFCC':b;
+const label=c=>`${c.b} ${NET[c.n]} ${c.r==='standard'?'':TIER[c.r]+' '}${c.t}`;
+const fits=(o,c)=>o.b===c.b&&o.n.includes(c.n)&&(c.n==='amex'?c.t==='credit':o.t.includes(c.t))&&(!o.r.length||o.r.includes(c.r));
+const usable=o=>cards.filter(c=>fits(o,c));
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const svg=p=>{const s=document.createElement('span');s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';return s.firstChild};
+const CAT={
+'':['#0b6b50','<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
+'Dining':['#b83a08','<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1.5-4 4.5-4 9h4"/>'],
+'Hotels':['#5f3dc4','<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/>'],
+'Supermarkets':['#22722f','<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.5 12h11.5l2-8H6"/>'],
+'Travel':['#1663ab','<path d="M10 14 3 11l1-2 8 1 5-5c2-2 5-1 3 2l-5 5 1 8-2 1-3-7-3 3v3l-1 1-2-4-4-2 1-1h3z"/>'],
+'Fashion':['#b02050','<path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z"/>'],
+'Jewellery':['#8a5a10','<path d="M6 3h12l4 6-10 12L2 9zM2 9h20M8 9l4 12 4-12-2-6M10 3 8 9"/>'],
+'Health & Beauty':['#0a6e80','<path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.500C21 12 19 16 12 21zM8 12h8M12 8v8"/>'],
+'Home & Electronics':['#7a4a1f','<path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-6h4v6"/>'],
+'Online':['#6434d6','<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/>'],
+'Auto':['#495057','<path d="M4 16v-4l2-6h12l2 6v4zM4 12h16M6 16v3M18 16v3"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>'],
+'Instalments':['#364fc7','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15h6"/>'],
+'Other':['#595f66','<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.500" cy="8.500" r="1"/>']};
+const img=(k,cls)=>{if(!LOGO[k])return null;const i=el('img',cls);i.src=LOGO[k];i.alt=NET[k]||'';return i};
+const netImg=n=>img(n,'net');
+const bankImg=b=>img(b,b==='DFCC Bank'?'logo wide':'logo');
+function chips(id,title,items,cur,pick){
+  const r=$(id); r.replaceChildren(); if(!items.length){r.style.display='none';return} r.style.display='';
+  if(title) r.append(el('span','lab',title));
+  for(const [v,t] of items){
+    const b=el('button',v===cur?'on':'');
+    if(id==='cats'){b.classList.add('cat');b.style.setProperty('--c',CAT[v][0]);b.append(svg(CAT[v][1]))}
+    const pic=id==='banks'?bankImg(v):id==='nets'?netImg(v):null;
+    if(pic){pic.alt='';b.append(pic)}
+    b.append(t);b.setAttribute('aria-pressed',v===cur);b.onclick=()=>pick(v);r.append(b);
+  }
+}
+function dayRow(){
+  const r=$('days');r.replaceChildren(el('span','lab','Day'));
+  const add=(v,t,sub)=>{const b=el('button',S.day===v?'on':'');b.append(el('span','',t));if(sub)b.append(el('small','',sub));b.setAttribute('aria-pressed',S.day===v);b.onclick=()=>set('day',v);r.append(b)};
+  add('','Any');
+  const names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],now=names[new Date().getDay()];
+  for(const n of [...names.slice(1),'Sun'])add(n,n,n===now?'Today':'');
+}
+function set(k,v){S[k]=v;S.limit=40;if(k==='bank'){S.net='';if(v)S.mine=false}render()}
+function matches(o,skipCat){
+  if(o.e&&o.e<iso(TODAY))return false;
+  if(!skipCat&&S.cat&&o.c!==S.cat)return false;
+  if(S.mine){if(!usable(o).length)return false}
+  else{
+    if(S.bank&&o.b!==S.bank)return false;
+    if(S.net&&!o.n.includes(S.net))return false;
+    if(S.type&&!o.t.includes(S.type))return false;
+  }
+  if(S.day&&!o.w.includes(S.day))return false;
+  if(S.q){const h=(o.m+' '+o.o+' '+o.l+' '+o.d+' '+o.b).toLowerCase();if(!S.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
+  return true;
+}
+const fmt=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function offerEl(o){
+  const cat=CAT[o.c]||CAT.Other;
+  const a=el('article','offer'),top=el('div','top'),badge=el('div','badge'),body=el('div','body');
+  a.style.setProperty('--c',cat[0]);
+  if(o.p){if(/up ?to/i.test(o.o))badge.append(el('small','','up to'));badge.append(el('span','',o.p+'%'));badge.append(el('small','','off'))}
+  else{badge.append(svg(cat[1]));badge.append(el('small','',/instal|month|0%/i.test(o.o)?'0% plan':'offer'))}
+  const name=el('h3','name');name.append(svg(cat[1]),el('span','',o.m));
+  body.append(name,el('div','',o.o));
+  const by=el('div','by'),u=usable(o);
+  const add=x=>x&&by.append(x);
+  add(bankImg(o.b));add(el('span','',short(o.b)));o.n.forEach(n=>add(netImg(n)));add(el('span','',o.t.join(' + ')));
+  body.append(by);
+  const tags=el('div','tags');
+  for(const c of u) tags.append(el('span','tag use','Use '+label(c)));
+  if(o.r.length) tags.append(el('span','tag warn',o.r.map(r=>TIER[r]).join(', ')+' only'));
+  if(o.w.length) tags.append(el('span','tag',o.w.length===5&&!o.w.includes('Sat')?'Weekdays':o.w.join(', ')+' only'));
+  if(!o.e) tags.append(el('span','tag','No end date stated'));
+  else{const days=Math.round((new Date(o.e+'T00:00')-TODAY)/864e5);tags.append(el('span','tag'+(days<=10?' warn':''),days<=0?'Ends today':days<=10?`Ends in ${days} day${days>1?'s':''}`:'Until '+fmt(o.e)))}
+  body.append(tags);
+  const d=el('details');d.append(el('summary','','Details'));
+  if(o.l)d.append(el('p','',o.l));
+  if(o.v)d.append(el('p','',o.v));
+  if(o.d)d.append(el('p','',o.d));
+  const link=(href,t)=>{const p=el('p'),x=el('a','',t);x.href=href;x.target='_blank';x.rel='noopener';p.append(x);d.append(p)};
+  link(o.u,'Open on the bank\'s website');
+  if(o.i)link(o.i,'View the offer poster');
+  body.append(d);top.append(badge,body);a.append(top);return a;
+}
+const edge=r=>r.classList.toggle('more-right',r.scrollLeft+r.clientWidth<r.scrollWidth-2);
+for(const r of document.querySelectorAll('.row')){
+  r.addEventListener('scroll',()=>edge(r),{passive:true});
+  r.addEventListener('wheel',e=>{if(r.scrollWidth>r.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){const b=r.scrollLeft;r.scrollLeft+=e.deltaY;if(r.scrollLeft!==b)e.preventDefault()}},{passive:false});
+}
+addEventListener('resize',()=>document.querySelectorAll('.row').forEach(edge));
+function render(){
+  const f=document.activeElement,row=f&&f.tagName==='BUTTON'&&f.closest('.row'),at=row?[...row.querySelectorAll('button')].indexOf(f):-1;
+  const rows=[...document.querySelectorAll('.row')],left=rows.map(r=>r.scrollLeft);
+  const inScope=O.filter(o=>matches(o,true));
+  chips('cats','',[['','All'],...CATS.map(c=>[c,c])],S.cat,v=>set('cat',v));
+  const m=$('mineBtn');m.className=S.mine?'on':'';m.textContent=cards.length?`Only my cards (${cards.length})`:'＋ Add my cards';
+  if(cards.length)m.setAttribute('aria-pressed',S.mine);else m.removeAttribute('aria-pressed');
+  m.onclick=()=>{if(!cards.length)return openWallet();S.mine=!S.mine;S.bank=S.net=S.type='';S.limit=40;render()};
+  dayRow();
+  chips('banks','Bank',S.mine?[]:[['','All'],...BANKS.map(b=>[b,short(b)])],S.bank,v=>set('bank',v));
+  const nets=S.bank?bankNets(S.bank):['amex','visa','mastercard'];
+  chips('nets','Card',S.mine?[]:[['','All'],...nets.map(n=>[n,NET[n]])],S.net,v=>set('net',v));
+  chips('types','Type',S.mine?[]:[['','All'],['credit','Credit'],['debit','Debit']],S.type,v=>set('type',v));
+  const res=O.filter(o=>matches(o));
+  res.sort((a,b)=>S.sort==='p'?b.p-a.p||a.m.localeCompare(b.m):S.sort==='e'?(a.e||'9999').localeCompare(b.e||'9999')||b.p-a.p:a.m.localeCompare(b.m));
+  $('count').textContent=`${res.length} offer${res.length===1?'':'s'}`;
+  const list=$('list');list.replaceChildren(...res.slice(0,S.limit).map(offerEl));
+  if(!res.length){const e=el('div','empty',inScope.length?`Nothing here in ${S.cat}. ${inScope.length} offers in other categories.`:'No offers match. Try removing a filter.');list.append(e)}
+  $('more').style.display=res.length>S.limit?'':'none';
+  rows.forEach((r,i)=>{r.scrollLeft=left[i];edge(r)});
+  if(row&&at>=0){const n=row.querySelectorAll('button')[at];if(n)n.focus({preventScroll:true})}
+}
+function opts(sel,list,keep){const cur=sel.value;sel.replaceChildren(...list.map(([v,t])=>{const o=el('option','',t);o.value=v;return o}));if(keep&&list.some(x=>x[0]===cur))sel.value=cur}
+function form(){
+  opts($('wb'),BANKS.map(b=>[b,b]),true);
+  const b=$('wb').value;opts($('wn'),bankNets(b).map(n=>[n,NET[n]]),true);
+  const n=$('wn').value;opts($('wt'),n==='amex'?[['credit','Credit']]:[['credit','Credit card'],['debit','Debit card']],true);
+  opts($('wr'),tiersFor(b,n).map(r=>[r,TIER[r]]),true);
+}
+function mine(){
+  const box=$('mine');box.replaceChildren();
+  cards.forEach((c,i)=>{const r=el('div','mine'),x=el('button','','Remove');x.setAttribute('aria-label','Remove '+label(c));x.onclick=()=>{cards.splice(i,1);store.set(cards);if(!cards.length)S.mine=false;mine();render()};const s=el('span');const p=bankImg(c.b),q=netImg(c.n);if(p)s.append(p);if(q)s.append(q);s.append(el('span','',label(c)));r.append(s,x);box.append(r)});
+}
+function openWallet(){form();mine();$('wallet').showModal()}
+$('walletBtn').onclick=openWallet;
+$('wb').onchange=$('wn').onchange=form;
+$('add').onclick=()=>{const c={b:$('wb').value,n:$('wn').value,t:$('wt').value,r:$('wr').value};if(!cards.some(x=>label(x)===label(c)))cards.push(c);store.set(cards);S.mine=true;S.bank=S.net=S.type='';mine();render()};
+$('done').onclick=()=>$('wallet').close();
+$('q').oninput=e=>set('q',e.target.value.trim());
+$('sort').onchange=e=>set('sort',e.target.value);
+$('more').onclick=()=>{S.limit+=40;render()};
+addEventListener('claude:export',e=>e.detail.setRows('#list',O.map(o=>({Bank:o.b,Merchant:o.m,Offer:o.o,Category:o.c,Cards:o.n.join(', '),Type:o.t.join(', '),Ends:o.e,Link:o.u}))));
+render();
+</script>
+</body>
+</html>
