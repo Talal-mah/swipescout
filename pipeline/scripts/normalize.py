@@ -105,6 +105,19 @@ def load(n):
 
 out = []; dropped = collections.Counter()
 
+LIMMON = r'(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b'
+ORD = r'\d{1,2}(?:\s?(?:st|nd|rd|th))?'
+def limits(text):
+    out = []
+    many = r'%s(?:\s*(?:,|&|and)\s*%s)+' % (ORD, ORD)
+    m = (re.search(r'(?<![\d/])(%s)\s+(?:of\s+)?%s' % (many, LIMMON), text, re.I)
+         or re.search(r'(?:valid\s+(?:only\s+)?on|period\s*:)\s*(?:the\s+)?(%s)\s+(?:of\s+)?%s(?!\s*(?:20\d\d\s*)?(?:to|till|until|-|–))' % (ORD, LIMMON), text, re.I))
+    if m and not re.search(r'(from|till|until|to)\s*$', text[:m.start()], re.I):
+        days = re.sub(r'(\d)\s?(st|nd|rd|th)', r'\1', m.group(1))
+        out.append(f'Only on {tidy(days)} {m.group(2).title()}')
+    if re.search(r'new(ly)?[ -](issued |recruited )?(card ?holders?|card ?members?|customers?|cards only)', text, re.I): out.append('New cardholders only')
+    return out
+
 def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, loc='', days=None, image=''):
     merchant, offer = tidy(re.sub(r'^.*?\}\}">', '', merchant)), tidy(offer)
     if not merchant or not offer: dropped['blank'] += 1; return
@@ -118,7 +131,7 @@ def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, 
     cat = {'Supermarket': 'Supermarkets', 'Installments': 'Instalments', 'Electronics & Home': 'Home & Electronics', 'Shopping': 'Other'}.get(cat, cat)
     if end and end < TODAY: dropped['expired ' + bank] += 1; return
     pcts = [int(v) if v == int(v) else v for v in (float(x) for x in re.findall(r'(?<![\d.])(\d{1,3}(?:\.\d+)?)\s?%', offer)) if 0 < v <= 100]
-    out.append(dict(b=bank, m=merchant, o=offer[:200], c=cat, u=url, n=nets, t=types, r=tiers,
+    out.append(dict(x=limits(offer + ' . ' + valid + ' . ' + note), b=bank, m=merchant, o=offer[:200], c=cat, u=url, n=nets, t=types, r=tiers,
                     e=end.isoformat() if end else '', v=tidy(valid)[:110], d=tidy(note)[:260], l=tidy(loc)[:60],
                     w=days if days is not None else weekdays(offer + ' ' + valid, note), p=max(pcts) if pcts else 0, i=image))
 
@@ -129,7 +142,7 @@ for r in load('combank'):
     if 'Prestige Credit' in s: tiers = ['prestige']
     if 'Anagi' in s: tiers = ['anagi']
     nets = ['jcb'] if 'JCB' in s else ['mastercard'] if s.startswith('ComBank Mastercard') else ['visa'] if s.startswith('ComBank Visa') else ['visa', 'mastercard']
-    types = types_of(s) if 'Premium Cards' not in s else ['credit']
+    types = ['credit', 'debit'] if s == 'ComBank Visa Cards' else types_of(s) if 'Premium Cards' not in s else ['credit']
     st = r.get('start', '')
     note = r['detail']
     if st and st > TODAY.isoformat(): note = f'Starts {dt.date.fromisoformat(st):%d %b}. ' + note
@@ -169,6 +182,18 @@ for r in load('ntb'):
     if 'amex' in nets and any(k == a or (min(len(k), len(a)) >= 6 and (k.startswith(a) or a.startswith(k))) for a in amex_keys):
         nets = [n for n in nets if n != 'amex']
         if not nets: dropped['duplicate of amex listing'] += 1; continue
+    parts = [re.split(r'Special Terms|General Terms|Terms (?:and|&) [Cc]onditions', p)[0].strip()
+             for p in re.split(r'\bOffer\s+0?[1-9]\b\s*[:\-–]?\s*(?=\d|[Uu]p|[A-Z])', r['detail'])[1:]]
+    parts = [(p, re.search(r'(?:up to )?\d+(?:\.\d+)?% *\w+', p, re.I)) for p in parts]
+    parts = [(p, m) for p, m in parts if m]
+    if len(parts) > 1:
+        for p, m in parts:
+            pn = [n for n in nets_of(p, 'Nations Trust Bank') if n in nets] or nets
+            ds = dates(p) or dates(r['valid'])
+            head_text = re.split(r'\s+(?:Valid|Minimum|Maximum)\b', p[m.start():])[0].strip(' .:-')   # keeps "20% credit & 10% debit"
+            emit('Nations Trust Bank', r['merchant'], head_text[0].upper() + head_text[1:], cat, r['url'], pn, types_of(p),
+                 tiers_of(p, 'Nations Trust Bank'), max(ds) if ds else None, '', p)
+        continue
     ds = dates(r['valid']) or dates(head)
     emit('Nations Trust Bank', r['merchant'], r['offer'], cat, r['url'], nets, types_of(head), tiers_of(head, 'Nations Trust Bank'),
          max(ds) if ds else None, r['valid'], body)
@@ -271,7 +296,7 @@ for r in load('dfcc'):
 
 seen = {}; final = []
 for x in out:
-    k = (x['b'], norm(x['m']), x['o'].lower(), tuple(x['n']), x['e'], x['c'] == 'Dining', tuple(x['r']))
+    k = (x['b'], norm(x['m']), x['o'].lower(), tuple(x['n']), x['e'], x['c'] == 'Dining', tuple(x['r']), tuple(x['w']))
     if k in seen:
         y = seen[k]; y['t'] = sorted(set(y['t'] + x['t'])); dropped['duplicate'] += 1
     else:

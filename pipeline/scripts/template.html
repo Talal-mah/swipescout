@@ -105,6 +105,12 @@ button.icon svg{width:20px;height:20px}
 #intro ol{padding-left:20px}
 .steps{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
 .steps span{color:var(--mut);font-size:13px}
+.find{display:flex;gap:8px}
+.find input{flex:1;min-width:0}
+#filterBtn{flex:none;border-radius:12px;min-height:44px;font-size:15px}
+#filterBtn::after{content:"▾";font-size:12px}
+#filterBtn[aria-expanded="true"]::after{content:"▴"}
+#panel.float{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:2px solid var(--ctl);box-shadow:0 10px 18px rgba(0,0,0,.25);padding:2px 0 6px;max-height:70vh;max-height:70dvh;overflow-y:auto}
 </style>
 <style id="nojscss">.js{display:none!important}</style>
 </head>
@@ -118,16 +124,16 @@ button.icon svg{width:20px;height:20px}
   <main>
   <p class="note" id="nojs"><strong>This preview cannot run the app</strong>, so search and filters are off. Dining offers are listed below, by bank. For filters and all categories, open the SwipeScout web link in Safari or Chrome.</p>
   <div class="sticky js">
-    <input type="search" id="q" aria-label="Search offers" placeholder="Search a restaurant, hotel, shop or area" autocomplete="off">
+    <div class="find"><input type="search" id="q" aria-label="Search offers" placeholder="Search a restaurant, hotel, shop or area" autocomplete="off"><button id="filterBtn" type="button" aria-controls="panel" aria-expanded="true">Filters</button></div>
     <div class="row" id="cats" role="group" aria-label="Category"></div>
   </div>
-  <div class="js">
+  <div id="slot" class="js"><div id="panel">
     <div class="row days" id="days" role="group" aria-label="Day-only deals"></div>
     <p class="hint" id="dayhint" hidden></p>
     <div class="row" id="banks" role="group" aria-label="Bank"></div>
     <div class="row" id="nets" role="group" aria-label="Card network"></div>
     <div class="row" id="types" role="group" aria-label="Credit or debit"></div>
-  </div>
+  </div></div>
   <div class="meta js">
     <span class="muted" id="count" role="status"></span>
     <div class="tools"><button id="mineBtn"></button><select id="sort" aria-label="Sort offers"><option value="p">Biggest discount</option><option value="e">Ending soonest</option><option value="m">Name A–Z</option></select></div>
@@ -148,11 +154,13 @@ button.icon svg{width:20px;height:20px}
   </div>
   <div id="p2" hidden>
     <ol>
-      <li><strong>Add my cards</strong> to see which one to use. They stay on your phone.</li>
       <li><strong>Pick a category</strong>, or search a restaurant, shop or area.</li>
-      <li><strong>Day only</strong> shows deals limited to certain days, such as Mondays.</li>
+      <li><strong>Filters</strong> narrows by day, bank or card.</li>
       <li>Swipe a row, or tap <strong>›</strong>, to see more choices.</li>
     </ol>
+    <p><strong>Optional:</strong> tap <strong>Add my cards</strong> to see which card to use. You can browse every offer without it.</p>
+    <p class="muted">Your cards stay on your phone.</p>
+  
   </div>
   <div class="steps"><button id="iBack" type="button">Skip</button><span id="iStep"></span><button id="iNext" class="on" type="button">Next</button></div>
 </dialog>
@@ -270,6 +278,7 @@ function offerEl(o){
   const tags=el('div','tags');
   for(const c of u) tags.append(el('span','tag use','Use '+label(c)));
   if(o.r.length) tags.append(el('span','tag warn',o.r.map(r=>TIER[r]).join(', ')+' only'));
+  for(const x of o.x||[]) tags.append(el('span','tag warn',x));
   if(o.w.length) tags.append(el('span','tag',o.w.length===5&&!o.w.includes('Sat')?'Weekdays':o.w.join(', ')+' only'));
   if(!o.e) tags.append(el('span','tag','No end date stated'));
   else{const days=Math.round((new Date(o.e+'T00:00')-TODAY)/864e5);tags.append(el('span','tag'+(days<=10?' warn':''),days<=0?'Ends today':days<=10?`Ends in ${days} day${days>1?'s':''}`:'Until '+fmt(o.e)))}
@@ -302,6 +311,7 @@ function render(){
   const m=$('mineBtn');m.hidden=!cards.length;m.className=S.mine?'on':'';m.textContent=S.mine?'✓ Only my cards':'Only my cards';m.setAttribute('aria-pressed',S.mine);
   m.onclick=()=>{S.mine=!S.mine;S.bank=S.net=S.type='';S.limit=40;render()};
   dayRow();
+  const n=[S.day,!S.mine&&S.bank,!S.mine&&S.net,!S.mine&&S.type].filter(Boolean).length;$('filterBtn').textContent=n?`Filters (${n})`:'Filters';
   const full={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'}[S.day],h=$('dayhint');
   h.hidden=!S.day;h.textContent=S.day?`Showing only deals limited to certain days, including ${full}. Everyday deals are hidden; choose “All deals” to see them.`:'';
   chips('banks','Bank',S.mine?[]:[['','All'],...BANKS.map(b=>[b,short(b)])],S.bank,v=>set('bank',v));
@@ -330,6 +340,20 @@ function mine(){
 }
 function openWallet(){form();mine();$('wallet').showModal()}
 $('walletBtn').onclick=openWallet;
+// Filters: open in the page at the top; they fold away once scrolled past, and the button drops them down again
+const panel=$('panel'),slot=$('slot'),bar=document.querySelector('.sticky'),fb=$('filterBtn');
+let shut=false,floatAt=0;
+const past=()=>slot.getBoundingClientRect().bottom<=bar.getBoundingClientRect().bottom+4;
+function showFilters(){fb.setAttribute('aria-expanded',!panel.hidden&&(panel.classList.contains('float')||!past()));panel.querySelectorAll('.row').forEach(edge)}
+function dock(){if(panel.classList.contains('float')){panel.classList.remove('float');slot.append(panel);slot.style.minHeight='';panel.hidden=shut}showFilters()}
+fb.onclick=()=>{
+  if(panel.classList.contains('float'))return dock();
+  if(past()){slot.style.minHeight=slot.offsetHeight+'px';panel.hidden=false;panel.classList.add('float');bar.append(panel);floatAt=scrollY}
+  else{shut=!shut;panel.hidden=shut}
+  showFilters();
+};
+addEventListener('scroll',()=>{if(panel.classList.contains('float')){if(Math.abs(scrollY-floatAt)>60||!past())dock()}else showFilters()},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('float')){dock();fb.focus()}});
 let page=1;
 function intro(n){page=n;$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('ih').textContent=n===1?'Welcome to SwipeScout':'How to use it';$('iBack').textContent=n===1?'Skip':'Back';$('iNext').textContent=n===1?'Next':'Got it';$('iStep').textContent=n+' of 2';if(!$('intro').open)$('intro').showModal();$('iNext').focus()}
 $('iNext').onclick=()=>page===1?intro(2):$('intro').close();
