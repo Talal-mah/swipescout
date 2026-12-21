@@ -13,7 +13,7 @@ if os.path.exists('merchant_logos.json'):   # merchant -> logo file next to inde
         if r['m'] in m and os.path.exists(os.path.join(site,m[r['m']])): r['g']=m[r['m']]
     data=json.dumps(rows_all,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 js=json.dumps({k:cfg[k] for k in ('country','key','event','banks','nets')},ensure_ascii=False).replace('</','<\\/')
-t=open(sys.argv[2]).read().replace('__CFG__',js).replace('__PLACE__',cfg['place']).replace('__SUB__',html.escape(cfg['sub'])).replace('__APPNAME__',cfg['appname']).replace('__NBANKS__',str(len({r['b'] for r in rows_all})))
+t=open(sys.argv[2]).read().replace('<title>SwipeScout</title>','<title>'+cfg['appname']+'</title>').replace('__CFG__',js).replace('__PLACE__',cfg['place']).replace('__SUB__',html.escape(cfg['sub'])).replace('__APPNAME__',cfg['appname']).replace('__NBANKS__',str(len({r['b'] for r in rows_all})))
 t=t.replace('__DATE__',f'{dt.date.today():%d %b %Y}').replace('__TOUCH__',touch).replace('__LOGOS__',logos).replace('__DATA__',data)
 def static():
     """Dining offers as plain HTML, for viewers that do not run scripts (WhatsApp and Files previews)."""
