@@ -29,6 +29,7 @@ if '--build' not in sys.argv:
 for b in ['combank', 'sampath']:
     age = (dt.datetime.now() - dt.datetime.fromtimestamp(os.path.getmtime(os.path.join(DATA, f'data_{b}.json')))).days
     if age > 20: warnings.append(f'{b}: saved data is {age} days old. See REFRESH.md.')
+run('amana.py', check=False)
 run('normalize.py')
 run('build.py', os.path.join(HERE, '..', 'index.html'), os.path.join(SCRIPTS, 'template.html'))
 print('\nBuilt index.html.')

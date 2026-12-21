@@ -318,6 +318,9 @@ for x in final:
         y = merged[k]; y['n'] = sorted(set(y['n'] + x['n'])); dropped['same offer, other network'] += 1
     else: merged[k] = x
 final = list(merged.values())
+# Amana Bank records are collected already in the final shape (scripts/amana.py)
+if os.path.exists('offers_amana.json'):
+    final += [r for r in json.load(open('offers_amana.json')) if not r['e'] or r['e'] >= TODAY.isoformat()]
 json.dump(final, open('offers.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(final), os.path.getsize('offers.json'))
 print(dict(collections.Counter(x['b'] for x in final)))

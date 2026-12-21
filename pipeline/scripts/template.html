@@ -5,12 +5,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SwipeScout">
+<meta name="apple-mobile-web-app-title" content="__APPNAME__">
 <link rel="apple-touch-icon" href="__TOUCH__">
 <meta name="theme-color" content="#e8f2f1">
 <meta name="color-scheme" content="light dark">
 <title>SwipeScout</title>
-<meta name="claude:search" content="A card offer finder for Sri Lankan credit and debit cards. Filter dining, hotel and shopping offers by bank and card, or save your own cards to see which one to use. Mobile-first list with search.">
+<meta name="claude:search" content="A card offer finder for credit and debit cards in __PLACE__. Filter dining, hotel and shopping offers by bank and card, or save your own cards to see which one to use. Mobile-first list with search.">
 <style>
 :root{color-scheme:light;--bg:#e8f2f1;--card:#fff;--ink:#17211d;--mut:#4f5a55;--line:#cbdcda;--ctl:#6c7874;--acc:#0b6b50;--accink:#fff;--warn:#94400b;--focus:#1a5fd0;--onc:#fff;--c-dining:#a64b12;--c-hotels:#5b4b9a;--c-super:#22722f;--c-travel:#1663ab;--c-fashion:#a3285f;--c-jewel:#80590f;--c-health:#0a6e80;--c-home:#7a4a1f;--c-online:#6434d6;--c-auto:#495057;--c-inst:#2f46a8;--c-other:#595f66;--c-all:#0b6b50;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101b1d;--card:#1a292b;--ink:#eef4f3;--mut:#adc0bd;--line:#2e4447;--ctl:#7f9794;--acc:#5fd0a8;--accink:#062a1f;--warn:#f5ad7a;--focus:#9cc2ff;--onc:#10181a;--c-dining:#f2a46b;--c-hotels:#b7a6f0;--c-super:#7fd08c;--c-travel:#7fbcf2;--c-fashion:#f09ac0;--c-jewel:#e6c06a;--c-health:#6fd0df;--c-home:#d9a877;--c-online:#b79cff;--c-auto:#b8c0c8;--c-inst:#9db0ff;--c-other:#b4bcc4;--c-all:#5fd0a8;}}
@@ -129,13 +129,15 @@ summary{min-height:44px;padding:11px 0;width:max-content;padding-right:24px}
 .scroller .arrow{width:30px;height:40px;min-height:40px}
 @media (max-width:480px){.hbtns,#walletBtn{width:136px}.hbtns{gap:8px}.hbtns button.icon{flex:1;width:auto}header{row-gap:8px}#walletBtn{justify-content:center}}
 @media (max-width:360px){.hbtns,#walletBtn{width:112px}#walletBtn{font-size:12.5px;padding:6px 4px;white-space:nowrap}header h1{font-size:19px}header>svg{width:38px;height:38px}header{column-gap:8px}}
+.side{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mlogo{width:48px;height:48px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
 </style>
 <style id="nojscss">.js{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b6b50"/><stop offset="1" stop-color="#0a4f66"/></linearGradient></defs><rect width="180" height="180" fill="url(#a-bg)"/><g transform="rotate(-12 80 86)"><rect x="28" y="50" width="104" height="70" rx="10" fill="#fff"/><rect x="28" y="64" width="104" height="13" fill="#0a4f66"/><rect x="40" y="92" width="18" height="13" rx="3" fill="#f4b942"/></g><circle cx="116" cy="108" r="26" fill="#e8f2f1" fill-opacity=".35" stroke="#e4572e" stroke-width="10"/><path d="M134 127l20 20" stroke="#e4572e" stroke-width="13" stroke-linecap="round"/><path d="M110 98l4 8 8 2-8 2-4 8-4-8-8-2 8-2z" fill="#f4b942"/></svg><div class="t"><h1>SwipeScout</h1><div class="muted">Card offers in Sri Lanka<br>Updated __DATE__</div></div>
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b6b50"/><stop offset="1" stop-color="#0a4f66"/></linearGradient></defs><rect width="180" height="180" fill="url(#a-bg)"/><g transform="rotate(-12 80 86)"><rect x="28" y="50" width="104" height="70" rx="10" fill="#fff"/><rect x="28" y="64" width="104" height="13" fill="#0a4f66"/><rect x="40" y="92" width="18" height="13" rx="3" fill="#f4b942"/></g><circle cx="116" cy="108" r="26" fill="#e8f2f1" fill-opacity=".35" stroke="#e4572e" stroke-width="10"/><path d="M134 127l20 20" stroke="#e4572e" stroke-width="13" stroke-linecap="round"/><path d="M110 98l4 8 8 2-8 2-4 8-4-8-8-2 8-2z" fill="#f4b942"/></svg><div class="t"><h1>SwipeScout</h1><div class="muted">Card offers in __SUB__<br>Updated __DATE__</div></div>
     <div class="hbtns js"><button id="helpBtn" class="icon" type="button" aria-label="How to use SwipeScout">?</button><button id="themeBtn" class="icon" type="button"></button></div>
     <button id="walletBtn" class="js">＋ Add my cards</button>
   </header>
@@ -166,8 +168,8 @@ summary{min-height:44px;padding:11px 0;width:max-content;padding-right:24px}
 <dialog id="intro" aria-labelledby="ih">
   <h2 id="ih"></h2>
   <div id="p1">
-    <p>SwipeScout shows which of your cards gets you a discount in Sri Lanka, mostly at restaurants.</p>
-    <p>It covers card offers from nine banks: dining, hotels, supermarkets, travel, shopping and more.</p>
+    <p>SwipeScout shows which of your cards gets you a discount in __PLACE__, mostly at restaurants.</p>
+    <p>It covers card offers from __NBANKS__ banks: dining, hotels, supermarkets, travel, shopping and more.</p>
     <p class="muted">Offers can change or contain errors, so check before you pay.</p>
   </div>
   <div id="p2" hidden>
@@ -201,16 +203,19 @@ summary{min-height:44px;padding:11px 0;width:max-content;padding-right:24px}
 <script>
 document.getElementById('nojs').remove();document.getElementById('nojscss').remove();
 const LOGO=__LOGOS__;
+const CFG=__CFG__, LK=CFG.country==='lk';
 const O=JSON.parse(document.getElementById('data').textContent);
 const TODAY=new Date(); TODAY.setHours(0,0,0,0);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][TODAY.getDay()];
-const BANKS=['Commercial Bank','Nations Trust Bank','HNB','Sampath Bank','Seylan Bank','NDB Bank','DFCC Bank','Bank of Ceylon',"People's Bank"].filter(b=>O.some(o=>o.b===b));
-const NET={amex:'American Express',visa:'Visa',mastercard:'Mastercard',jcb:'JCB / LankaPay'};
+const BANKS=CFG.banks.filter(b=>O.some(o=>o.b===b));
+const NET={amex:'American Express',visa:'Visa',mastercard:'Mastercard',jcb:'JCB / LankaPay',knet:'KNET',jaywan:'Jaywan'};
 const CATS=['Dining','Hotels','Supermarkets','Travel','Fashion','Jewellery','Health & Beauty','Home & Electronics','Online','Auto','Instalments','Other'];
-const TIER={garusaru:'Garusaru (senior)',teen:'Teen',corporate:'Corporate',standard:'Classic / Gold / Platinum',premium:'Signature / Infinite / World',prestige:'Prestige',anagi:'Anagi (women\'s)',priority:'Priority Circle',gold:'Gold',platinum:'Platinum',explorer:'Explorer',magnet:'Magnet',srilankan:'SriLankan Airlines Platinum',private:'Private Banking'};
-const bankNets=b=>b==='Commercial Bank'?['visa','mastercard','jcb']:b==='Nations Trust Bank'?['amex','mastercard']:b==='Sampath Bank'?['visa','mastercard','amex']:['visa','mastercard'];
+const TIER={garusaru:'Garusaru (senior)',teen:'Teen',corporate:'Corporate',standard:'Classic / Gold / Platinum',premium:'Signature / Infinite / World',prestige:'Prestige',anagi:'Anagi (women\'s)',priority:'Priority Circle',gold:'Gold',platinum:'Platinum',explorer:'Explorer',magnet:'Magnet',srilankan:'SriLankan Airlines Platinum',private:'Private Banking',signature:'Signature',infinite:'Infinite',world:'World',titanium:'Titanium',solitaire:'Solitaire'};
+const fromData=(b,k)=>[...new Set(O.filter(o=>o.b===b).flatMap(o=>o[k]))];
+const bankNets=b=>!LK||b==='Amana Bank'?fromData(b,'n'):b==='Commercial Bank'?['visa','mastercard','jcb']:b==='Nations Trust Bank'?['amex','mastercard']:b==='Sampath Bank'?['visa','mastercard','amex']:['visa','mastercard'];
 function tiersFor(b,n){
+  if(!LK) return ['standard',...fromData(b,'r').filter(r=>TIER[r]&&r!=='standard')];
   if(b==='Nations Trust Bank') return n==='amex'?['gold','platinum','explorer','magnet','srilankan','private','corporate']:['standard','premium','private'];
   if(b==='Sampath Bank'&&n==='amex') return ['platinum'];
   const t=['standard','premium'];
@@ -220,7 +225,7 @@ function tiersFor(b,n){
   if(b==='Nations Trust Bank') t.push('corporate');
   return t;
 }
-const store={get(){try{return JSON.parse(localStorage.getItem('swipescout.cards'))||[]}catch(e){return[]}},set(v){try{localStorage.setItem('swipescout.cards',JSON.stringify(v))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem(CFG.key+'.cards'))||[]}catch(e){return[]}},set(v){try{localStorage.setItem(CFG.key+'.cards',JSON.stringify(v))}catch(e){}}};
 let cards=store.get();
 const S={cat:'Dining',bank:'',net:'',type:'',mine:cards.length>0,day:'',q:'',sort:'p',limit:40};
 const short=b=>b==='DFCC Bank'?'DFCC':b;
@@ -246,7 +251,7 @@ const CAT={
 'Other':['var(--c-other)','<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.500" cy="8.500" r="1"/>']};
 const img=(k,cls)=>{if(!LOGO[k])return null;const i=el('img',cls);i.src=LOGO[k];i.alt=NET[k]||'';return i};
 const netImg=n=>img(n,'net');
-const bankImg=b=>img(b,b==='DFCC Bank'?'logo wide':'logo');
+const bankImg=b=>img(b,b==='DFCC Bank'||b==='Amana Bank'?'logo wide':'logo');
 function chips(id,title,items,cur,pick){
   const r=$(id); r.replaceChildren(); if(!items.length){r.style.display='none';return} r.style.display='';
   if(title) r.append(el('span','lab',title));
@@ -308,7 +313,7 @@ function offerEl(o){
   const link=(href,t)=>{const p=el('p'),x=el('a','',t);x.href=href;x.target='_blank';x.rel='noopener';p.append(x);d.append(p)};
   link(o.u,'Open on the bank\'s website');
   if(o.i)link(o.i,'View the offer poster');
-  body.append(d);top.append(badge,body);a.append(top);return a;
+  body.append(d);if(o.g){const side=el('div','side'),m=el('img','mlogo');m.src=o.g;m.alt='';m.loading='lazy';m.onerror=()=>m.remove();side.append(badge,m);top.append(side,body)}else top.append(badge,body);a.append(top);return a;
 }
 const edge=r=>{const more=r.scrollLeft+r.clientWidth<r.scrollWidth-2,back=r.scrollLeft>2;r.classList.toggle('more-right',more);const w=r.parentElement;w.classList.toggle('over',more||back);w.querySelector('.next').disabled=!more;w.querySelector('.prev').disabled=!back;w.style.display=r.style.display};
 for(const r of document.querySelectorAll('.row')){
@@ -334,7 +339,7 @@ function render(){
   const full={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'}[S.day],h=$('dayhint');
   h.hidden=!S.day;h.textContent=S.day?`Showing only deals limited to certain days, including ${full}. Everyday deals are hidden; choose “All deals” to see them.`:'';
   chips('banks','Bank',S.mine?[]:[['','All'],...BANKS.map(b=>[b,short(b)])],S.bank,v=>set('bank',v));
-  const nets=S.bank?bankNets(S.bank):['amex','visa','mastercard'];
+  const nets=S.bank?bankNets(S.bank):CFG.nets;
   chips('nets','Card',S.mine?[]:[['','All'],...nets.map(n=>[n,NET[n]])],S.net,v=>set('net',v));
   chips('types','Type',S.mine?[]:[['','All'],['credit','Credit'],['debit','Debit']],S.type,v=>set('type',v));
   const res=O.filter(o=>matches(o));
@@ -350,7 +355,7 @@ function opts(sel,list,keep){const cur=sel.value;sel.replaceChildren(...list.map
 function form(){
   opts($('wb'),BANKS.map(b=>[b,b]),true);
   const b=$('wb').value;opts($('wn'),bankNets(b).map(n=>[n,NET[n]]),true);
-  const n=$('wn').value;opts($('wt'),n==='amex'?[['credit','Credit']]:[['credit','Credit card'],['debit','Debit card']],true);
+  const n=$('wn').value;opts($('wt'),n==='amex'?[['credit','Credit']]:n==='knet'||b==='Amana Bank'?[['debit','Debit card']]:[['credit','Credit card'],['debit','Debit card']],true);
   opts($('wr'),tiersFor(b,n).map(r=>[r,TIER[r]]),true);
 }
 function mine(){
@@ -379,13 +384,13 @@ let page=1;
 function intro(n){page=n;$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('ih').textContent=n===1?'Welcome to SwipeScout':'How to use it';$('iBack').textContent=n===1?'Skip':'Back';$('iNext').textContent=n===1?'Next':'Got it';$('iStep').textContent=n+' of 2';if(!$('intro').open)$('intro').showModal();$('iNext').focus()}
 $('iNext').onclick=()=>page===1?intro(2):$('intro').close();
 $('iBack').onclick=()=>page===1?$('intro').close():intro(1);
-$('intro').onclose=()=>{try{localStorage.setItem('swipescout.intro','1')}catch(e){}};
+$('intro').onclose=()=>{try{localStorage.setItem(CFG.key+'.intro','1')}catch(e){}};
 $('helpBtn').onclick=()=>intro(1);
 const root=document.documentElement,sys=matchMedia('(prefers-color-scheme: dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':sys.matches;
 function paintTheme(){const d=isDark(),b=$('themeBtn');b.replaceChildren(svg(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/>':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'));b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');document.querySelector('meta[name="theme-color"]').content=d?'#101b1d':'#e8f2f1'}
-try{const v=localStorage.getItem('swipescout.theme');if(v)root.dataset.theme=v}catch(e){}
-$('themeBtn').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('swipescout.theme',root.dataset.theme)}catch(e){}paintTheme()};
+try{const v=localStorage.getItem(CFG.key+'.theme');if(v)root.dataset.theme=v}catch(e){}
+$('themeBtn').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem(CFG.key+'.theme',root.dataset.theme)}catch(e){}paintTheme()};
 sys.addEventListener('change',paintTheme);new MutationObserver(paintTheme).observe(root,{attributeFilter:['data-theme']});paintTheme();
 $('wb').onchange=$('wn').onchange=form;
 $('add').onclick=()=>{const c={b:$('wb').value,n:$('wn').value,t:$('wt').value,r:$('wr').value};if(!cards.some(x=>label(x)===label(c)))cards.push(c);store.set(cards);S.mine=true;S.bank=S.net=S.type='';mine();render()};
@@ -395,7 +400,7 @@ $('sort').onchange=e=>set('sort',e.target.value);
 $('more').onclick=()=>{S.limit+=40;render()};
 addEventListener('claude:export',e=>e.detail.setRows('#list',O.map(o=>({Bank:o.b,Merchant:o.m,Offer:o.o,Category:o.c,Cards:o.n.join(', '),Type:o.t.join(', '),Ends:o.e,Link:o.u}))));
 render();
-try{if(!localStorage.getItem('swipescout.intro'))intro(1)}catch(e){}
+try{if(!localStorage.getItem(CFG.key+'.intro'))intro(1)}catch(e){}
 </script>
 <script>
 // Visitor counter, on the public website only (not file previews or local copies)
@@ -403,7 +408,7 @@ if(location.hostname==='talal-mah.github.io'){
   const s=document.createElement('script');s.defer=true;s.src='https://cloud.umami.is/script.js';
   s.dataset.websiteId='6583b712-7c05-40d8-9aba-efcc647b79fc';
   // one "new-device" event per device: its total in Umami is the number of devices
-  s.onload=()=>{try{if(window.umami&&!localStorage.getItem('swipescout.counted')&&!localStorage.getItem('umami.disabled')){umami.track('new-device');localStorage.setItem('swipescout.counted','1')}}catch(e){}};
+  s.onload=()=>{try{if(window.umami&&!localStorage.getItem(CFG.key+'.counted')&&!localStorage.getItem('umami.disabled')){umami.track(CFG.event);localStorage.setItem(CFG.key+'.counted','1')}}catch(e){}};
   document.head.append(s);
 }
 </script>

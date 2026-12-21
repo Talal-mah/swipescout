@@ -21,8 +21,5 @@ Both block scripted downloads, so they need a real browser. Open this folder in 
 ## Updating the website
 The project folder is a git repository served by GitHub Pages. After rebuilding, run `sh publish.sh` from that folder.
 
-## Requested for the next refresh: merchant logos
-Show each merchant's logo (restaurants first) on the left of its offer card, under the discount badge.
-- Take logos from the bank's offer page or the merchant's own site; many bank images are food photos or posters, not logos.
-- Embed small (about 64px) data URIs, reuse one per merchant, keep the page reasonably small; no logo means show nothing.
-- Use a cheaper model for the collection work to save usage.
+## Merchant logos
+`data/merchant_logos.json` maps merchant names to files in `../logos/`. Add new ones only from the merchant's own site or Wikimedia Commons; a missing logo is better than a wrong one.

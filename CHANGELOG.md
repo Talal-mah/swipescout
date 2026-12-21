@@ -1,6 +1,9 @@
 # Release notes
 
 ## Unreleased
+- Added Amana Bank.
+- Merchant logos for many restaurants and supermarkets.
+- README.
 - Filters push the offers down when near the top. Larger labels, tags and tap targets; neater phone header; missing row arrows fixed.
 - Desktop: category and bank buttons wrap with no scroll bars. Filters drop-down is an inset panel over a dimmed page. Phone: help and theme buttons sit above My cards.
 - Anonymous visit and device counting on the website (Umami).
