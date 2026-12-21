@@ -227,10 +227,10 @@ function tiersFor(b,n){
 }
 const store={get(){try{return JSON.parse(localStorage.getItem(CFG.key+'.cards'))||[]}catch(e){return[]}},set(v){try{localStorage.setItem(CFG.key+'.cards',JSON.stringify(v))}catch(e){}}};
 let cards=store.get();
-const S={cat:'Dining',bank:'',net:'',type:'',mine:cards.length>0,day:'',q:'',sort:'p',limit:40};
+const S={cat:CFG.cat??'Dining',bank:'',net:'',type:'',mine:cards.length>0,day:'',q:'',sort:'p',limit:40};
 const short=b=>b==='DFCC Bank'?'DFCC':b;
 const label=c=>`${c.b} ${NET[c.n]===c.b?'':NET[c.n]+' '}${c.r==='standard'?'':(TIER[c.r]||c.r)+' '}${c.t}`;
-const fits=(o,c)=>o.b===c.b&&o.n.includes(c.n)&&(c.n==='amex'?c.t==='credit':o.t.includes(c.t))&&(!o.r.length||o.r.includes(c.r));
+const fits=(o,c)=>(o.b===c.b||(o.n.length===1&&o.b===NET[o.n[0]]))&&o.n.includes(c.n)&&(c.n==='amex'?c.t==='credit':o.t.includes(c.t))&&(!o.r.length||o.r.includes(c.r));
 const usable=o=>cards.filter(c=>fits(o,c));
 const $=id=>document.getElementById(id);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
