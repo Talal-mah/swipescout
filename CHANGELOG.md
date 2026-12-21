@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Anonymous visit and device counting on the website (Umami).
 - Filters fold away as you scroll; a Filters button brings them back.
 - Fixed: Commercial Bank Visa offers now include debit cards, Nations Trust pages with several offers are listed separately, and offers limited to certain dates or new cardholders are labelled.
 - A two-screen quick guide on first visit, reopened with the ? button.

@@ -142,7 +142,7 @@ button.icon svg{width:20px;height:20px}
   <div id="list">__STATIC__</div>
   <button id="more" class="wide-btn js">Show more</button>
   </main>
-  <p class="muted">Personal project, not affiliated with any bank or card company; names and logos belong to their owners. Offers were collected from the banks' public websites on __DATE__ and can change or contain reading errors. Check the bank's page and ask the merchant before you pay.</p>
+  <p class="muted">Personal project, not affiliated with any bank or card company; names and logos belong to their owners. Offers were collected from the banks' public websites on __DATE__ and can change or contain reading errors. Check the bank's page and ask the merchant before you pay. The website counts visits and devices anonymously with Umami, without cookies.</p>
 </div>
 
 <dialog id="intro" aria-labelledby="ih">
@@ -375,6 +375,16 @@ $('more').onclick=()=>{S.limit+=40;render()};
 addEventListener('claude:export',e=>e.detail.setRows('#list',O.map(o=>({Bank:o.b,Merchant:o.m,Offer:o.o,Category:o.c,Cards:o.n.join(', '),Type:o.t.join(', '),Ends:o.e,Link:o.u}))));
 render();
 try{if(!localStorage.getItem('swipescout.intro'))intro(1)}catch(e){}
+</script>
+<script>
+// Visitor counter, on the public website only (not file previews or local copies)
+if(location.hostname==='talal-mah.github.io'){
+  const s=document.createElement('script');s.defer=true;s.src='https://cloud.umami.is/script.js';
+  s.dataset.websiteId='6583b712-7c05-40d8-9aba-efcc647b79fc';
+  // one "new-device" event per device: its total in Umami is the number of devices
+  s.onload=()=>{try{if(window.umami&&!localStorage.getItem('swipescout.counted')&&!localStorage.getItem('umami.disabled')){umami.track('new-device');localStorage.setItem('swipescout.counted','1')}}catch(e){}};
+  document.head.append(s);
+}
 </script>
 </body>
 </html>
