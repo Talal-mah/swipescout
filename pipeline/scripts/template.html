@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="__APPNAME__">
 <link rel="apple-touch-icon" href="__TOUCH__">
-<meta name="theme-color" content="#f2f4f3">
+<meta name="theme-color" content="#e8f2f1">
 <meta name="color-scheme" content="light dark">
 <title>SwipeScout</title>
 <meta name="claude:search" content="A card offer finder for credit and debit cards in __PLACE__. Filter dining, hotel and shopping offers by bank and card, or save your own cards to see which one to use. Mobile-first list with search.">
@@ -134,9 +134,9 @@ summary{min-height:44px;padding:11px 0;width:max-content;padding-right:24px}
 </style>
 <style id="design">
 /* Design layer: Apple-style surfaces, materials and motion. Text sizes are unchanged on purpose. */
-:root{--bg:#f2f4f3;--card:#fff;--ink:#141a18;--mut:#4d5753;--line:#e1e7e4;--fill:#e8edeb;--shadow:0 1px 2px rgba(20,30,26,.05),0 10px 28px -14px rgba(20,30,26,.18);--ease:cubic-bezier(.2,.8,.2,1)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0d0e;--card:#161a1b;--ink:#f3f6f5;--mut:#a9b6b3;--line:#252c2d;--fill:#222a2b;--ctl:#788a87;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7)}}
-:root[data-theme="dark"]{--bg:#0a0d0e;--card:#161a1b;--ink:#f3f6f5;--mut:#a9b6b3;--line:#252c2d;--fill:#222a2b;--ctl:#788a87;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7)}
+:root{--bg:#e8f2f1;--card:#fff;--ink:#17211d;--mut:#4f5a55;--line:#d3e2e0;--fill:#f8fcfb;--tf:#e4eeec;--shadow:0 1px 2px rgba(20,30,26,.05),0 10px 28px -14px rgba(20,30,26,.18);--ease:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101b1d;--card:#1a292b;--ink:#eef4f3;--mut:#adc0bd;--line:#2e4447;--fill:#25393b;--tf:#2a4144;--ctl:#7f9794;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--bg:#101b1d;--card:#1a292b;--ink:#eef4f3;--mut:#adc0bd;--line:#2e4447;--fill:#25393b;--tf:#2a4144;--ctl:#7f9794;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7)}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
 h1{font-weight:700;letter-spacing:-.03em}
 h2{letter-spacing:-.018em}
@@ -151,7 +151,9 @@ button.on:active{transform:scale(.96)}
 input[type=search],select{border-radius:14px;border:1px solid color-mix(in srgb,var(--ctl) 70%,transparent);background:var(--card);transition:border-color .2s,box-shadow .2s}
 input[type=search]:focus,select:focus{border-color:var(--focus);box-shadow:0 0 0 4px color-mix(in srgb,var(--focus) 22%,transparent);outline:none}
 /* sticky bar: translucent material, content scrolls beneath */
-.sticky{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border-bottom:.5px solid color-mix(in srgb,var(--ctl) 35%,transparent);margin:0 -14px;padding-left:14px;padding-right:14px}
+.sticky::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border-bottom:.5px solid color-mix(in srgb,var(--ctl) 35%,transparent)}
+.sticky{background:none;border-bottom:0}
+body{overflow-x:clip}
 /* offer cards */
 .offer{border:.5px solid var(--line);border-left:.5px solid var(--line);border-radius:22px;padding:14px 15px;box-shadow:var(--shadow);transition:transform .35s var(--ease),box-shadow .35s var(--ease);animation:rise .38s var(--ease) both}
 @media (hover:hover) and (pointer:fine){.offer:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,30,26,.06),0 18px 36px -16px rgba(20,30,26,.28)}}
@@ -159,7 +161,7 @@ input[type=search]:focus,select:focus{border-color:var(--focus);box-shadow:0 0 0
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .badge{border-radius:18px;font-weight:800;letter-spacing:-.025em;background:color-mix(in srgb,var(--c) 11%,var(--card))}
 .name{font-weight:650;letter-spacing:-.012em}
-.tag{border-radius:999px;border-color:transparent;background:var(--fill)}
+.tag{border-radius:999px;border-color:transparent;background:var(--tf)}
 .tag.use{background:var(--acc);color:var(--accink)}
 .tag.warn{background:transparent;border-color:var(--warn)}
 .logo,.mlogo,.net{border-radius:8px}
@@ -175,9 +177,9 @@ dialog::backdrop{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(10px);b
 .note{border-radius:16px}
 button.cat.on,.days button.on{box-shadow:0 4px 14px -6px var(--c,var(--acc))}
 @media (prefers-reduced-motion:reduce){.offer{animation:none;transition:none}.offer:hover,.offer:active,button:active{transform:none}dialog,dialog[open]{transition:opacity .2s;transform:none}}
-@media (prefers-reduced-transparency:reduce){.sticky{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}#panel.float{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-contrast:more){.offer,.mine,#panel.float{border:1px solid var(--ctl)}button{border:1px solid var(--ctl)}.sticky{background:var(--bg)}}
-@supports not (backdrop-filter:blur(1px)){.sticky{background:var(--bg)}}
+@media (prefers-reduced-transparency:reduce){.sticky::before{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}#panel.float{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){.offer,.mine,#panel.float{border:1px solid var(--ctl)}button{border:1px solid var(--ctl)}.sticky::before{background:var(--bg)}}
+@supports not (backdrop-filter:blur(1px)){.sticky::before{background:var(--bg)}}
 </style>
 <style id="nojscss">.js{display:none!important}</style>
 </head>
@@ -435,7 +437,7 @@ $('intro').onclose=()=>{try{localStorage.setItem(CFG.key+'.intro','1')}catch(e){
 $('helpBtn').onclick=()=>intro(1);
 const root=document.documentElement,sys=matchMedia('(prefers-color-scheme: dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':sys.matches;
-function paintTheme(){const d=isDark(),b=$('themeBtn');b.replaceChildren(svg(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/>':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'));b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');document.querySelector('meta[name="theme-color"]').content=d?'#0a0d0e':'#f2f4f3'}
+function paintTheme(){const d=isDark(),b=$('themeBtn');b.replaceChildren(svg(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/>':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'));b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');document.querySelector('meta[name="theme-color"]').content=d?'#101b1d':'#e8f2f1'}
 try{const v=localStorage.getItem(CFG.key+'.theme');if(v)root.dataset.theme=v}catch(e){}
 $('themeBtn').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem(CFG.key+'.theme',root.dataset.theme)}catch(e){}paintTheme()};
 sys.addEventListener('change',paintTheme);new MutationObserver(paintTheme).observe(root,{attributeFilter:['data-theme']});paintTheme();
