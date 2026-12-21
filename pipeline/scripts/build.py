@@ -10,7 +10,7 @@ rows_all=json.load(open('offers.json'))
 if os.path.exists('merchant_logos.json'):   # merchant -> logo file next to index.html
     m=json.load(open('merchant_logos.json')); site=os.path.dirname(os.path.abspath(sys.argv[1]))
     for r in rows_all:
-        if r['m'] in m and os.path.exists(os.path.join(site,m[r['m']])): r['g']=m[r['m']]
+        if r['m'] in m and (m[r['m']].startswith('data:') or os.path.exists(os.path.join(site,m[r['m']]))): r['g']=m[r['m']]
     data=json.dumps(rows_all,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 js=json.dumps({k:cfg[k] for k in ('country','key','event','banks','nets')},ensure_ascii=False).replace('</','<\\/')
 t=open(sys.argv[2]).read().replace('<title>SwipeScout</title>','<title>'+cfg['appname']+'</title>').replace('__CFG__',js).replace('__PLACE__',cfg['place']).replace('__SUB__',html.escape(cfg['sub'])).replace('__APPNAME__',cfg['appname']).replace('__NBANKS__',str(len({r['b'] for r in rows_all})))

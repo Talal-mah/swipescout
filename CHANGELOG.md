@@ -1,6 +1,8 @@
 # Release notes
 
 ## Unreleased
+- Logos for more hotels and restaurants.
+- Fixed blank card-tier labels for tiers outside the built-in list.
 - Added Amana Bank.
 - Merchant logos for many restaurants and supermarkets.
 - README.
