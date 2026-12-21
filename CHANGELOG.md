@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Desktop: category and bank buttons wrap with no scroll bars. Filters drop-down is an inset panel over a dimmed page. Phone: help and theme buttons sit above My cards.
 - Anonymous visit and device counting on the website (Umami).
 - Filters fold away as you scroll; a Filters button brings them back.
 - Fixed: Commercial Bank Visa offers now include debit cards, Nations Trust pages with several offers are listed separately, and offers limited to certain dates or new cardholders are labelled.
