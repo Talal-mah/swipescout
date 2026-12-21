@@ -113,8 +113,17 @@ def limits(text):
     m = (re.search(r'(?<![\d/])(%s)\s+(?:of\s+)?%s' % (many, LIMMON), text, re.I)
          or re.search(r'(?:valid\s+(?:only\s+)?on|period\s*:)\s*(?:the\s+)?(%s)\s+(?:of\s+)?%s(?!\s*(?:20\d\d\s*)?(?:to|till|until|-|–))' % (ORD, LIMMON), text, re.I))
     if m and not re.search(r'(from|till|until|to)\s*$', text[:m.start()], re.I):
-        days = re.sub(r'(\d)\s?(st|nd|rd|th)', r'\1', m.group(1))
-        out.append(f'Only on {tidy(days)} {m.group(2).title()}')
+        # every "days Month" group in that sentence, keeping only dates still to come
+        names = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']
+        phrase = re.split(r'\b(?:from|to|till|until)\b|[.|(]\s|\s[-–]\s', text[m.start(1):m.start(1) + 90])[0]
+        left = []
+        for g in re.finditer(r'((?:%s)(?:\s*(?:,|&|and)\s*(?:%s))*)\s*(?:of\s+)?%s' % (ORD, ORD, LIMMON), phrase, re.I):
+            mo = names.index(g.group(2).lower()) + 1
+            yr = TODAY.year + (1 if mo < TODAY.month - 6 else 0)
+            ds = [int(v) for v in re.findall(r'\d+', g.group(1))]
+            ds = [v for v in ds if v <= 31 and (yr, mo, v) >= (TODAY.year, TODAY.month, TODAY.day)]
+            if ds: left.append(', '.join(map(str, ds)) + ' ' + g.group(2).title())
+        if left: out.append('Only on ' + ' & '.join(left))
     if re.search(r'new(ly)?[ -](issued |recruited )?(card ?holders?|card ?members?|customers?|cards only)', text, re.I): out.append('New cardholders only')
     return out
 
