@@ -51,6 +51,7 @@ button.cat.on svg{color:#fff}
 .tools{display:flex;gap:8px;align-items:center;margin-left:auto}
 .meta{flex-wrap:wrap}
 .tools button{font-size:14px;min-height:38px;padding:5px 12px;white-space:nowrap}
+.hint{margin:2px 3px 6px;font-size:13px;color:var(--ink)}
 .meta select{width:auto;font-size:14px;min-height:38px;padding:5px 8px}
 #list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
 @media (min-width:640px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -100,7 +101,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="row" id="cats" role="group" aria-label="Category"></div>
   </div>
   <div class="js">
-    <div class="row days" id="days" role="group" aria-label="Day of the week"></div>
+    <div class="row days" id="days" role="group" aria-label="Day-only deals"></div>
+    <p class="hint" id="dayhint" hidden></p>
     <div class="row" id="banks" role="group" aria-label="Bank"></div>
     <div class="row" id="nets" role="group" aria-label="Card network"></div>
     <div class="row" id="types" role="group" aria-label="Credit or debit"></div>
@@ -192,9 +194,9 @@ function chips(id,title,items,cur,pick){
   }
 }
 function dayRow(){
-  const r=$('days');r.replaceChildren(el('span','lab','Day'));
+  const r=$('days');r.replaceChildren(el('span','lab','Day only'));
   const add=(v,t,sub)=>{const b=el('button',S.day===v?'on':'');b.append(el('span','',t));if(sub)b.append(el('small','',sub));b.setAttribute('aria-pressed',S.day===v);b.onclick=()=>set('day',v);r.append(b)};
-  add('','Any');
+  add('','All deals');
   const names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],now=names[new Date().getDay()];
   for(const n of [...names.slice(1),'Sun'])add(n,n,n===now?'Today':'');
 }
@@ -256,6 +258,8 @@ function render(){
   if(cards.length)m.setAttribute('aria-pressed',S.mine);else m.removeAttribute('aria-pressed');
   m.onclick=()=>{if(!cards.length)return openWallet();S.mine=!S.mine;S.bank=S.net=S.type='';S.limit=40;render()};
   dayRow();
+  const full={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'}[S.day],h=$('dayhint');
+  h.hidden=!S.day;h.textContent=S.day?`Showing only deals limited to certain days, including ${full}. Everyday deals are hidden; choose “All deals” to see them.`:'';
   chips('banks','Bank',S.mine?[]:[['','All'],...BANKS.map(b=>[b,short(b)])],S.bank,v=>set('bank',v));
   const nets=S.bank?bankNets(S.bank):['amex','visa','mastercard'];
   chips('nets','Card',S.mine?[]:[['','All'],...nets.map(n=>[n,NET[n]])],S.net,v=>set('net',v));
