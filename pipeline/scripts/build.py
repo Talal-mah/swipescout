@@ -14,6 +14,6 @@ def static():
         if r['r']: bits.append('selected card levels only')
         if r['w']: bits.append(', '.join(r['w'])+' only')
         bits.append(f"until {dt.date.fromisoformat(r['e']):%d %b %Y}" if r['e'] else 'no end date stated')
-        out.append(f'<article class="offer" style="--c:#b83a08"><h3>{e(r["m"])}</h3><div>{e(r["o"])}</div><div class="muted">{e(" · ".join(bits))}</div></article>')
+        out.append(f'<article class="offer" style="--c:var(--c-dining)"><h3>{e(r["m"])}</h3><div>{e(r["o"])}</div><div class="muted">{e(" · ".join(bits))}</div></article>')
     return ''.join(out)
 open(sys.argv[1],'w').write(t.replace('__STATIC__',static()))
