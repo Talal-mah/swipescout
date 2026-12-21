@@ -95,18 +95,24 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 input::placeholder{color:var(--mut);opacity:1}
 .tools{flex-wrap:wrap;max-width:100%;justify-content:flex-end}
 .meta select{max-width:100%;min-width:0}
-@media (max-width:480px){header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:2px}header .t{display:contents}header>svg{grid-area:1/1;width:42px;height:42px}header h1{grid-area:1/2;align-self:center}#walletBtn{grid-area:1/3;font-size:14px;padding:6px 11px}header .t .muted{grid-area:2/1/auto/3;align-self:center}#themeBtn{grid-area:2/3;justify-self:end}}
+@media (max-width:480px){header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:2px}header .t{display:contents}header>svg{grid-area:1/1;width:42px;height:42px}header h1{grid-area:1/2;align-self:center}#walletBtn{grid-area:1/3;font-size:14px;padding:6px 11px}header .t .muted{grid-area:2/1/auto/3;align-self:center}.hbtns{grid-area:2/3;justify-self:end}}
 [hidden]{display:none!important}
 button.icon{width:40px;padding:0;flex:none}
 button.icon svg{width:20px;height:20px}
+.hbtns{display:flex;gap:8px}
+#helpBtn{font-weight:700;font-size:18px}
+#intro p,#intro li{margin:8px 0}
+#intro ol{padding-left:20px}
+.steps{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
+.steps span{color:var(--mut);font-size:13px}
 </style>
 <style id="nojscss">.js{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b6b50"/><stop offset="1" stop-color="#0a4f66"/></linearGradient></defs><rect width="180" height="180" fill="url(#a-bg)"/><g transform="rotate(-12 80 86)"><rect x="28" y="50" width="104" height="70" rx="10" fill="#fff"/><rect x="28" y="64" width="104" height="13" fill="#0a4f66"/><rect x="40" y="92" width="18" height="13" rx="3" fill="#f4b942"/></g><circle cx="116" cy="108" r="26" fill="#e8f2f1" fill-opacity=".35" stroke="#e4572e" stroke-width="10"/><path d="M134 127l20 20" stroke="#e4572e" stroke-width="13" stroke-linecap="round"/><path d="M110 98l4 8 8 2-8 2-4 8-4-8-8-2 8-2z" fill="#f4b942"/></svg><div class="t"><h1>SwipeScout</h1><div class="muted">Card offers in Sri Lanka · Updated __DATE__</div></div>
-    <button id="themeBtn" class="js icon" type="button"></button>
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b6b50"/><stop offset="1" stop-color="#0a4f66"/></linearGradient></defs><rect width="180" height="180" fill="url(#a-bg)"/><g transform="rotate(-12 80 86)"><rect x="28" y="50" width="104" height="70" rx="10" fill="#fff"/><rect x="28" y="64" width="104" height="13" fill="#0a4f66"/><rect x="40" y="92" width="18" height="13" rx="3" fill="#f4b942"/></g><circle cx="116" cy="108" r="26" fill="#e8f2f1" fill-opacity=".35" stroke="#e4572e" stroke-width="10"/><path d="M134 127l20 20" stroke="#e4572e" stroke-width="13" stroke-linecap="round"/><path d="M110 98l4 8 8 2-8 2-4 8-4-8-8-2 8-2z" fill="#f4b942"/></svg><div class="t"><h1>SwipeScout</h1><div class="muted">Card offers in Sri Lanka<br>Updated __DATE__</div></div>
+    <div class="hbtns js"><button id="helpBtn" class="icon" type="button" aria-label="How to use SwipeScout">?</button><button id="themeBtn" class="icon" type="button"></button></div>
     <button id="walletBtn" class="js">＋ Add my cards</button>
   </header>
   <main>
@@ -132,6 +138,24 @@ button.icon svg{width:20px;height:20px}
   </main>
   <p class="muted">Personal project, not affiliated with any bank or card company; names and logos belong to their owners. Offers were collected from the banks' public websites on __DATE__ and can change or contain reading errors. Check the bank's page and ask the merchant before you pay.</p>
 </div>
+
+<dialog id="intro" aria-labelledby="ih">
+  <h2 id="ih"></h2>
+  <div id="p1">
+    <p>SwipeScout shows which of your cards gets you a discount in Sri Lanka, mostly at restaurants.</p>
+    <p>It covers card offers from nine banks: dining, hotels, supermarkets, travel, shopping and more.</p>
+    <p class="muted">Offers can change or contain errors, so check before you pay.</p>
+  </div>
+  <div id="p2" hidden>
+    <ol>
+      <li><strong>Add my cards</strong> to see which one to use. They stay on your phone.</li>
+      <li><strong>Pick a category</strong>, or search a restaurant, shop or area.</li>
+      <li><strong>Day only</strong> shows deals limited to certain days, such as Mondays.</li>
+      <li>Swipe a row, or tap <strong>›</strong>, to see more choices.</li>
+    </ol>
+  </div>
+  <div class="steps"><button id="iBack" type="button">Skip</button><span id="iStep"></span><button id="iNext" class="on" type="button">Next</button></div>
+</dialog>
 
 <dialog id="wallet" aria-labelledby="wh">
   <h2 id="wh">My cards</h2>
@@ -306,6 +330,12 @@ function mine(){
 }
 function openWallet(){form();mine();$('wallet').showModal()}
 $('walletBtn').onclick=openWallet;
+let page=1;
+function intro(n){page=n;$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('ih').textContent=n===1?'Welcome to SwipeScout':'How to use it';$('iBack').textContent=n===1?'Skip':'Back';$('iNext').textContent=n===1?'Next':'Got it';$('iStep').textContent=n+' of 2';if(!$('intro').open)$('intro').showModal();$('iNext').focus()}
+$('iNext').onclick=()=>page===1?intro(2):$('intro').close();
+$('iBack').onclick=()=>page===1?$('intro').close():intro(1);
+$('intro').onclose=()=>{try{localStorage.setItem('swipescout.intro','1')}catch(e){}};
+$('helpBtn').onclick=()=>intro(1);
 const root=document.documentElement,sys=matchMedia('(prefers-color-scheme: dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':sys.matches;
 function paintTheme(){const d=isDark(),b=$('themeBtn');b.replaceChildren(svg(d?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/>':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>'));b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');document.querySelector('meta[name="theme-color"]').content=d?'#101b1d':'#e8f2f1'}
@@ -320,6 +350,7 @@ $('sort').onchange=e=>set('sort',e.target.value);
 $('more').onclick=()=>{S.limit+=40;render()};
 addEventListener('claude:export',e=>e.detail.setRows('#list',O.map(o=>({Bank:o.b,Merchant:o.m,Offer:o.o,Category:o.c,Cards:o.n.join(', '),Type:o.t.join(', '),Ends:o.e,Link:o.u}))));
 render();
+try{if(!localStorage.getItem('swipescout.intro'))intro(1)}catch(e){}
 </script>
 </body>
 </html>

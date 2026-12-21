@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+- A two-screen quick guide on first visit, reopened with the ? button.
+- The updated date is on its own line.
+
 ## v1.0.0 (21 December 2026)
 
 First release of SwipeScout: find which card gets you a discount in Sri Lanka.
