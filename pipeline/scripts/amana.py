@@ -50,7 +50,7 @@ for n in ["Araliya Green City","Araliya Green Hills","Araliya Red","Sudu Araliya
     NOTE[n] = "Subject to room availability. The bank page says 'credit card holders' for some Araliya hotels; confirm a debit card qualifies."
 
 def clean(x): return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", x)).split())
-def cut(x, n): return x if len(x) <= n else x[:n].rsplit(" ", 1)[0]
+def cut(x, n): return x if len(x) <= n else x[:n - 1].rsplit(" ", 1)[0].rstrip(" ,;:.(-") + "…"
 def nice(iso):
     d = datetime.date.fromisoformat(iso); return f"{d.day} {d:%b %Y}"
 

@@ -265,6 +265,7 @@ const BANKS=CFG.banks.filter(b=>O.some(o=>o.b===b));
 const NET={amex:'American Express',visa:'Visa',mastercard:'Mastercard',jcb:'JCB / LankaPay',knet:'KNET',jaywan:'Jaywan'};
 const CATS=['Dining','Hotels','Supermarkets','Travel','Fashion','Jewellery','Health & Beauty','Home & Electronics','Online','Auto','Instalments','Other'];
 const TIER={garusaru:'Garusaru (senior)',teen:'Teen',corporate:'Corporate',standard:'Classic / Gold / Platinum',premium:'Signature / Infinite / World',prestige:'Prestige',anagi:'Anagi (women\'s)',priority:'Priority Circle',gold:'Gold',platinum:'Platinum',explorer:'Explorer',magnet:'Magnet',srilankan:'SriLankan Airlines Platinum',private:'Private Banking',signature:'Signature',infinite:'Infinite',world:'World',titanium:'Titanium',solitaire:'Solitaire'};
+Object.assign(TIER,CFG.tiers||{});
 const fromData=(b,k)=>[...new Set(O.filter(o=>o.b===b).flatMap(o=>o[k]))];
 const bankNets=b=>!LK||b==='Amana Bank'?fromData(b,'n'):b==='Commercial Bank'?['visa','mastercard','jcb']:b==='Nations Trust Bank'?['amex','mastercard']:b==='Sampath Bank'?['visa','mastercard','amex']:['visa','mastercard'];
 function tiersFor(b,n){
@@ -343,7 +344,7 @@ function offerEl(o){
   const cat=CAT[o.c]||CAT.Other;
   const a=el('article','offer'),top=el('div','top'),badge=el('div','badge'),body=el('div','body');
   a.style.setProperty('--c',cat[0]);
-  if(o.p){if(/up ?to/i.test(o.o))badge.append(el('small','','up to'));badge.append(el('span','',o.p+'%'));badge.append(el('small','','off'))}
+  if(o.p){if(/up ?to/i.test(o.o))badge.append(el('small','','up to'));badge.append(el('span','',o.p+'%'));badge.append(el('small','',/% (additional )?bonus/i.test(o.o)?'bonus':'off'))}
   else{badge.append(svg(cat[1]));badge.append(el('small','',/instal|month|0%/i.test(o.o)?'0% plan':'offer'))}
   const name=el('h3','name');name.append(svg(cat[1]),el('span','',o.m));
   body.append(name,el('div','',o.o));

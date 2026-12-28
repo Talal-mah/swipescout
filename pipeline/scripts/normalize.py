@@ -95,7 +95,15 @@ def category(c, merchant, offer):
         if re.search(p, m): return v
     return 'Other'
 
-def tidy(s): return re.sub(r'\s+', ' ', html.unescape(s or '')).strip(' -–|')
+def tidy(s):
+    s = html.unescape(s or '')
+    while re.search('[ÃÂâ]', s):   # text that a bank's site encoded twice
+        try: s = s.encode('cp1252').decode('utf-8')
+        except UnicodeError: break
+    return re.sub(r'\s+', ' ', s).strip(' -–|')
+
+def cut(s, n):   # shorten at a whole word, and show that something was left out
+    return s if len(s) <= n else s[:n - 1].rsplit(' ', 1)[0].rstrip(' ,;:.(-') + '…'
 
 def norm(n): return re.sub(r'[^a-z0-9]', '', re.sub(r'\b(restaurant|the|colombo|hotel)\b', '', n.lower()))
 
@@ -108,7 +116,8 @@ out = []; dropped = collections.Counter()
 LIMMON = r'(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b'
 ORD = r'\d{1,2}(?:\s?(?:st|nd|rd|th))?'
 def limits(text):
-    out = []
+    """Extra labels for an offer, and the last day of a deal that runs on listed days only."""
+    out = []; last = None
     many = r'%s(?:\s*(?:,|&|and)\s*%s)+' % (ORD, ORD)
     m = (re.search(r'(?<![\d/])(%s)\s+(?:of\s+)?%s' % (many, LIMMON), text, re.I)
          or re.search(r'(?:valid\s+(?:only\s+)?on|period\s*:)\s*(?:the\s+)?(%s)\s+(?:of\s+)?%s(?!\s*(?:20\d\d\s*)?(?:to|till|until|-|–))' % (ORD, LIMMON), text, re.I))
@@ -119,13 +128,16 @@ def limits(text):
         left = []
         for g in re.finditer(r'((?:%s)(?:\s*(?:,|&|and)\s*(?:%s))*)\s*(?:of\s+)?%s' % (ORD, ORD, LIMMON), phrase, re.I):
             mo = names.index(g.group(2).lower()) + 1
-            yr = TODAY.year + (1 if mo < TODAY.month - 6 else 0)
+            yr = TODAY.year + (1 if mo < TODAY.month - 6 else -1 if mo > TODAY.month + 6 else 0)
             ds = [int(v) for v in re.findall(r'\d+', g.group(1))]
+            for v in ds:
+                try: last = max(last or dt.date.min, dt.date(yr, mo, v))
+                except ValueError: pass
             ds = [v for v in ds if v <= 31 and (yr, mo, v) >= (TODAY.year, TODAY.month, TODAY.day)]
             if ds: left.append(', '.join(map(str, ds)) + ' ' + g.group(2).title())
         if left: out.append('Only on ' + ' & '.join(left))
     if re.search(r'new(ly)?[ -](issued |recruited )?(card ?holders?|card ?members?|customers?|cards only)', text, re.I): out.append('New cardholders only')
-    return out
+    return out, last
 
 def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, loc='', days=None, image=''):
     merchant, offer = tidy(re.sub(r'^.*?\}\}">', '', merchant)), tidy(offer)
@@ -138,10 +150,12 @@ def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, 
     named = [n for n, p in (('mastercard', r'master ?card'), ('visa', r'\bvisa\b'), ('amex', r'american express|\bamex\b')) if re.search(p, offer, re.I)]
     if len(named) == 1 and named[0] in nets: nets = named
     cat = {'Supermarket': 'Supermarkets', 'Installments': 'Instalments', 'Electronics & Home': 'Home & Electronics', 'Shopping': 'Other'}.get(cat, cat)
+    labels, last = limits(offer + ' . ' + valid + ' . ' + note)
+    if last: end = min(end or last, last)   # a one-off deal ends after its last listed day
     if end and end < TODAY: dropped['expired ' + bank] += 1; return
     pcts = [int(v) if v == int(v) else v for v in (float(x) for x in re.findall(r'(?<![\d.])(\d{1,3}(?:\.\d+)?)\s?%', offer)) if 0 < v <= 100]
-    out.append(dict(x=limits(offer + ' . ' + valid + ' . ' + note), b=bank, m=merchant, o=offer[:200], c=cat, u=url, n=nets, t=types, r=tiers,
-                    e=end.isoformat() if end else '', v=tidy(valid)[:110], d=tidy(note)[:260], l=tidy(loc)[:60],
+    out.append(dict(x=labels, b=bank, m=merchant, o=cut(offer, 200), c=cat, u=url, n=nets, t=types, r=tiers,
+                    e=end.isoformat() if end else '', v=cut(tidy(valid), 110), d=cut(tidy(note), 260), l=tidy(loc)[:60],
                     w=days if days is not None else weekdays(offer + ' ' + valid, note), p=max(pcts) if pcts else 0, i=image))
 
 for r in load('combank'):
