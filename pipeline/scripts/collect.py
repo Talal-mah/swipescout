@@ -76,8 +76,6 @@ def amex():
     out = {}
     for c in AMEX_CATS:
         s = get(f'https://www.americanexpress.lk/en/offers/{c}')
-        for block in s.split('alloffer-box-inner')[0:]:
-            pass
         for m in re.finditer(r'<a href="(https://www.americanexpress.lk/en/offers/[^"]+)" class="alloffer-box-inner">(.*?)</a>', s, re.S):
             u, b = m.group(1), m.group(2)
             vals = re.findall(r'<div>\s*((?:Valid|Until|From|Till)[^<]*)</div>', b)

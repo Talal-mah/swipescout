@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="__TOUCH__">
 <meta name="theme-color" content="#e8f2f1">
 <meta name="color-scheme" content="light dark">
-<title>SwipeScout</title>
+<title>__APPNAME__</title>
 <meta name="claude:search" content="A card offer finder for credit and debit cards in __PLACE__. Filter dining, hotel and shopping offers by bank and card, or save your own cards to see which one to use. Mobile-first list with search.">
 <style>
 :root{color-scheme:light;--bg:#e8f2f1;--card:#fff;--ink:#17211d;--mut:#4f5a55;--line:#cbdcda;--ctl:#6c7874;--acc:#0b6b50;--accink:#fff;--warn:#94400b;--focus:#1a5fd0;--onc:#fff;--c-dining:#a64b12;--c-hotels:#5b4b9a;--c-super:#22722f;--c-travel:#1663ab;--c-fashion:#a3285f;--c-jewel:#80590f;--c-health:#0a6e80;--c-home:#7a4a1f;--c-online:#6434d6;--c-auto:#495057;--c-inst:#2f46a8;--c-other:#595f66;--c-all:#0b6b50;}
@@ -195,7 +195,7 @@ button.cat.on,.days button.on{box-shadow:0 4px 14px -6px var(--c,var(--acc))}
     <button id="walletBtn" class="js">＋ Add my cards</button>
   </header>
   <main>
-  <p class="note" id="nojs"><strong>This preview cannot run the app</strong>, so search and filters are off. Dining offers are listed below, by bank. For filters and all categories, open the SwipeScout web link in Safari or Chrome.</p>
+  <p class="note" id="nojs"><!--nojs--><strong>This preview cannot run the app</strong>, so search and filters are off. Dining offers are listed below, by bank. For filters and all categories, open the SwipeScout web link in Safari or Chrome.<!--/nojs--></p>
   <div class="sticky js">
     <div class="find"><input type="search" id="q" aria-label="Search offers" placeholder="Search restaurant or shop" autocomplete="off"><button id="filterBtn" type="button" aria-controls="panel" aria-expanded="true">Filters</button></div>
     <div class="row" id="cats" role="group" aria-label="Category"></div>
@@ -222,7 +222,7 @@ button.cat.on,.days button.on{box-shadow:0 4px 14px -6px var(--c,var(--acc))}
   <h2 id="ih"></h2>
   <div id="p1">
     <p>SwipeScout shows which of your cards gets you a discount in __PLACE__, mostly at restaurants.</p>
-    <p>It covers card offers from __NBANKS__ banks: dining, hotels, supermarkets, travel, shopping and more.</p>
+    <p>It covers card offers from __NBANKS__ banks: dining, hotels, __SUPERMARKETS__travel, shopping and more.</p>
     <p class="muted">Offers can change or contain errors, so check before you pay.</p>
   </div>
   <div id="p2" hidden>
@@ -256,33 +256,24 @@ button.cat.on,.days button.on{box-shadow:0 4px 14px -6px var(--c,var(--acc))}
 <script>
 document.getElementById('nojs').remove();document.getElementById('nojscss').remove();
 const LOGO=__LOGOS__;
-const CFG=__CFG__, LK=CFG.country==='lk';
+const CFG=__CFG__;
 const O=JSON.parse(document.getElementById('data').textContent);
 const TODAY=new Date(); TODAY.setHours(0,0,0,0);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][TODAY.getDay()];
 const BANKS=CFG.banks.filter(b=>O.some(o=>o.b===b));
 const NET={amex:'American Express',visa:'Visa',mastercard:'Mastercard',jcb:'JCB / LankaPay',knet:'KNET',jaywan:'Jaywan'};
 const CATS=['Dining','Hotels','Supermarkets','Travel','Fashion','Jewellery','Health & Beauty','Home & Electronics','Online','Auto','Instalments','Other'];
 const TIER={garusaru:'Garusaru (senior)',teen:'Teen',corporate:'Corporate',standard:'Classic / Gold / Platinum',premium:'Signature / Infinite / World',prestige:'Prestige',anagi:'Anagi (women\'s)',priority:'Priority Circle',gold:'Gold',platinum:'Platinum',explorer:'Explorer',magnet:'Magnet',srilankan:'SriLankan Airlines Platinum',private:'Private Banking',signature:'Signature',infinite:'Infinite',world:'World',titanium:'Titanium',solitaire:'Solitaire'};
 Object.assign(TIER,CFG.tiers||{});
 const fromData=(b,k)=>[...new Set(O.filter(o=>o.b===b).flatMap(o=>o[k]))];
-const bankNets=b=>!LK||b==='Amana Bank'?fromData(b,'n'):b==='Commercial Bank'?['visa','mastercard','jcb']:b==='Nations Trust Bank'?['amex','mastercard']:b==='Sampath Bank'?['visa','mastercard','amex']:['visa','mastercard'];
-function tiersFor(b,n){
-  if(!LK) return ['standard',...fromData(b,'r').filter(r=>r!=='standard')];
-  if(b==='Nations Trust Bank') return n==='amex'?['gold','platinum','explorer','magnet','srilankan','private','corporate']:['standard','premium','private'];
-  if(b==='Sampath Bank'&&n==='amex') return ['platinum'];
-  const t=['standard','premium'];
-  if(b==='Commercial Bank') t.push('prestige','anagi');
-  if(b==='HNB') t.push('priority');
-  if(b==='DFCC Bank') t.push('garusaru','teen');
-  if(b==='Nations Trust Bank') t.push('corporate');
-  return t;
-}
+// what is special about a bank comes from the site's config; anything it does not say is read off the offers
+const rule=b=>({...(CFG.rules||{})['*'],...(CFG.rules||{})[b]});
+const bankNets=b=>rule(b).nets||fromData(b,'n');
+const tiersFor=(b,n)=>(rule(b).tiersByNet||{})[n]||rule(b).tiers||['standard',...fromData(b,'r').filter(r=>r!=='standard')];
 const store={get(){try{return JSON.parse(localStorage.getItem(CFG.key+'.cards'))||[]}catch(e){return[]}},set(v){try{localStorage.setItem(CFG.key+'.cards',JSON.stringify(v))}catch(e){}}};
 let cards=store.get();
 const S={cat:CFG.cat??'Dining',bank:'',net:'',type:'',mine:cards.length>0,day:'',q:'',sort:'p',limit:40};
-const short=b=>b==='DFCC Bank'?'DFCC':b;
+const short=b=>rule(b).short||b;
 const label=c=>`${c.b} ${NET[c.n]===c.b?'':NET[c.n]+' '}${c.r==='standard'?'':(TIER[c.r]||c.r)+' '}${c.t}`;
 const fits=(o,c)=>(o.b===c.b||(o.n.length===1&&o.b===NET[o.n[0]]))&&o.n.includes(c.n)&&(c.n==='amex'?c.t==='credit':o.t.includes(c.t))&&(!o.r.length||o.r.includes(c.r));
 const usable=o=>cards.filter(c=>fits(o,c));
@@ -305,7 +296,7 @@ const CAT={
 'Other':['var(--c-other)','<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.500" cy="8.500" r="1"/>']};
 const img=(k,cls)=>{if(!LOGO[k])return null;const i=el('img',cls);i.src=LOGO[k];i.alt=NET[k]||'';return i};
 const netImg=n=>img(n,'net');
-const bankImg=b=>img(b,b==='DFCC Bank'||b==='Amana Bank'?'logo wide':'logo');
+const bankImg=b=>img(b,rule(b).wideLogo?'logo wide':'logo');
 function chips(id,title,items,cur,pick){
   const r=$(id); r.replaceChildren(); if(!items.length){r.style.display='none';return} r.style.display='';
   if(title) r.append(el('span','lab',title));
@@ -409,7 +400,7 @@ function opts(sel,list,keep){const cur=sel.value;sel.replaceChildren(...list.map
 function form(){
   opts($('wb'),BANKS.map(b=>[b,b]),true);
   const b=$('wb').value;opts($('wn'),bankNets(b).map(n=>[n,NET[n]]),true);
-  const n=$('wn').value;opts($('wt'),n==='amex'?[['credit','Credit']]:n==='knet'||b==='Amana Bank'?[['debit','Debit card']]:[['credit','Credit card'],['debit','Debit card']],true);
+  const n=$('wn').value;opts($('wt'),n==='amex'?[['credit','Credit']]:n==='knet'||rule(b).debitOnly?[['debit','Debit card']]:[['credit','Credit card'],['debit','Debit card']],true);
   opts($('wr'),tiersFor(b,n).map(r=>[r,TIER[r]||r]),true);
 }
 function mine(){
@@ -456,7 +447,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',O.map(o=>({Bank:o.b
 render();
 try{if(!localStorage.getItem(CFG.key+'.intro'))intro(1)}catch(e){}
 </script>
-<script>
+<!--counter--><script>
 // Visitor counter, on the public website only (not file previews or local copies)
 if(location.hostname==='talal-mah.github.io'){
   const s=document.createElement('script');s.defer=true;s.src='https://cloud.umami.is/script.js';
@@ -466,5 +457,6 @@ if(location.hostname==='talal-mah.github.io'){
   document.head.append(s);
 }
 </script>
+<!--/counter-->
 </body>
 </html>

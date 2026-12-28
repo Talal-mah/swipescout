@@ -1,0 +1,15 @@
+{
+  "country": "lk", "key": "swipescout", "event": "new-device", "appname": "SwipeScout",
+  "place": "Sri Lanka", "sub": "Sri Lanka", "nets": ["amex", "visa", "mastercard"],
+  "banks": ["Commercial Bank", "Nations Trust Bank", "HNB", "Sampath Bank", "Seylan Bank", "NDB Bank", "DFCC Bank", "Bank of Ceylon", "People's Bank", "Amana Bank"],
+  "rules": {
+    "*": {"nets": ["visa", "mastercard"], "tiers": ["standard", "premium"]},
+    "Commercial Bank": {"nets": ["visa", "mastercard", "jcb"], "tiers": ["standard", "premium", "prestige", "anagi"]},
+    "Nations Trust Bank": {"nets": ["amex", "mastercard"], "tiers": ["standard", "premium", "private"],
+      "tiersByNet": {"amex": ["gold", "platinum", "explorer", "magnet", "srilankan", "private", "corporate"]}},
+    "HNB": {"tiers": ["standard", "premium", "priority"]},
+    "Sampath Bank": {"nets": ["visa", "mastercard", "amex"], "tiersByNet": {"amex": ["platinum"]}},
+    "DFCC Bank": {"tiers": ["standard", "premium", "garusaru", "teen"], "short": "DFCC", "wideLogo": true},
+    "Amana Bank": {"nets": null, "debitOnly": true, "wideLogo": true}
+  }
+}

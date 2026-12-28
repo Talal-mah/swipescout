@@ -14,6 +14,10 @@ def count(path):
     try: return sum(1 for r in json.load(open(path)) if r.get('valid') or r.get('end') or r.get('detail'))   # records with real content
     except Exception: return 0
 
+def records(path):
+    try: return len(json.load(open(path)))
+    except Exception: return 0
+
 warnings = []
 if '--build' not in sys.argv:
     for b in BANKS:
@@ -29,7 +33,14 @@ if '--build' not in sys.argv:
 for b in ['combank', 'sampath']:
     age = (dt.datetime.now() - dt.datetime.fromtimestamp(os.path.getmtime(os.path.join(DATA, f'data_{b}.json')))).days
     if age > 20: warnings.append(f'{b}: saved data is {age} days old. See REFRESH.md.')
-run('amana.py', check=False)
+if '--build' not in sys.argv:
+    path = os.path.join(DATA, 'offers_amana.json')
+    saved = open(path, 'rb').read() if os.path.exists(path) else None
+    old = records(path)
+    ok = run('amana.py', check=False).returncode == 0
+    if saved is not None and (not ok or records(path) < old * 0.5):
+        with open(path, 'wb') as f: f.write(saved)
+        warnings.append(f'amana: collection failed or shrank. Kept the old {old} offers.')
 run('normalize.py')
 run('build.py', os.path.join(HERE, '..', 'index.html'), os.path.join(SCRIPTS, 'template.html'))
 print('\nBuilt index.html.')
