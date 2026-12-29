@@ -140,7 +140,7 @@ def limits(text):
     if re.search(r'new(ly)?[ -](issued |recruited )?(card ?holders?|card ?members?|customers?|cards only)', text, re.I): out.append('New cardholders only')
     return out, last
 
-def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, loc='', days=None, image=''):
+def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, loc='', days=None, image='', extra=()):
     merchant, offer = tidy(re.sub(r'^.*?\}\}">', '', merchant)), tidy(offer)
     if not merchant or not offer: dropped['blank'] += 1; return
     if bank == 'Nations Trust Bank' and re.search(r' Offers$', merchant): dropped['area summary page'] += 1; return
@@ -155,7 +155,7 @@ def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, 
     if last: end = min(end or last, last)   # a one-off deal ends after its last listed day
     if end and end < TODAY: dropped['expired ' + bank] += 1; return
     pcts = [int(v) if v == int(v) else v for v in (float(x) for x in re.findall(r'(?<![\d.])(\d{1,3}(?:\.\d+)?)\s?%', offer)) if 0 < v <= 100]
-    out.append(dict(x=labels, b=bank, m=merchant, o=cut(offer, 200), c=cat, u=url, n=nets, t=types, r=tiers,
+    out.append(dict(x=labels + list(extra), b=bank, m=merchant, o=cut(offer, 200), c=cat, u=url, n=nets, t=types, r=tiers,
                     e=end.isoformat() if end else '', v=cut(tidy(valid), 110), d=cut(tidy(note), 260), l=tidy(loc)[:60],
                     w=days if days is not None else weekdays(offer + ' ' + valid, note), p=max(pcts) if pcts else 0, i=image))
 
@@ -170,7 +170,7 @@ def commercial_bank():
         s = r['cards']
         tiers = []
         if 'Premium' in s: tiers = ['premium']
-        if 'Prestige Credit' in s: tiers = ['prestige']
+        if 'Prestige Credit' in s or 'ComBank Prestige' in s: tiers = ['prestige']
         if 'Anagi' in s: tiers = ['anagi']
         nets = ['jcb'] if 'JCB' in s else ['mastercard'] if s.startswith('ComBank Mastercard') else ['visa'] if s.startswith('ComBank Visa') else ['visa', 'mastercard']
         types = ['credit', 'debit'] if s == 'ComBank Visa Cards' else types_of(s) if 'Premium Cards' not in s else ['credit']
@@ -243,17 +243,16 @@ def hnb():
              tiers_of(s, 'HNB'), max(end) if end else None, '', note)
 
 def sampath():
-    for _, i, cat, m, off, who, per, exp, city in load('sampath'):
+    for _, i, cat, m, off, who, per, exp, city, *extra in load('sampath'):
         if m.startswith('Seasonal Card Offers'): dropped['sampath booklet'] += 1; continue
+        if per == 'Offer Details': per = ''   # the page gives no period
         ds = dates(per)
         end = max(ds) if ds else (dt.datetime.utcfromtimestamp(int(exp) / 1000 + 19800).date() if exp else None)
-        if ds and exp:
-            end = max(end, dt.datetime.utcfromtimestamp(int(exp) / 1000 + 19800).date()) if end < TODAY else end
         nets = nets_of(who, 'Sampath Bank')
         merchant = m.strip()
         if m.startswith(('0%', '6 &')): merchant = m.replace('0% Interest Extended Settlement Plan for ', '').replace('0% interest Extended Settlement Plan for ', '').rstrip('.')
         emit('Sampath Bank', merchant, off, category(SPCAT.get(cat, cat), m, off), f'https://www.sampath.lk/sampath-cards/credit-card-offer/{i}',
-             nets, types_of(who), tiers_of(who, 'Sampath Bank'), end, per, who, city)
+             nets, types_of(who), tiers_of(who, 'Sampath Bank'), end, per, who, city, extra=extra[0] if extra else ())
 
 def seylan():
     for r in load('seylan'):

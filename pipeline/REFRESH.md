@@ -15,6 +15,8 @@ Both block scripted downloads, so they need a real browser. Open this folder in 
 - Sampath: on https://www.sampath.lk/sampath-cards/credit-card-offer, the page's own `$api` client returns
   `/card-promotions?category=<c>&page_number=1&size=300` (categories from `/offer-catergories`). Save rows to
   `data/data_sampath.json` as ["SP", id, category, merchant, discount, eligibility, period, expire_ms, city].
+  `period` is the page's "Promotion Period". Do not put the "not valid on" dates there. If the page has such
+  dates, a start date in the future or other limits, add a 10th column: a list of short labels, e.g. ["Not on 31 Dec"].
 - Then `python3 refresh.py --build`, and republish `index.html` to the same artifact link.
   Artifact: https://claude.ai/artifact/8Rye5seazup9wamSunw72u
 

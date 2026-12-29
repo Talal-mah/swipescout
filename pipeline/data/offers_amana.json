@@ -443,6 +443,28 @@
  },
  {
   "b": "Amana Bank",
+  "m": "Sigiriya Jungles Resort & Spa",
+  "o": "Up to 15% for stays on HB or FB basis only.Reservations details : reservations@sigiriyajungles.com",
+  "c": "Hotels",
+  "u": "https://www.amanabank.lk/personal/services/visa-debit-card/offers/leisure-and-hospitality.html",
+  "n": [
+   "visa"
+  ],
+  "t": [
+   "debit"
+  ],
+  "r": [],
+  "e": "2026-12-31",
+  "v": "21 Dec 2026 to 31 Dec 2026",
+  "d": "",
+  "l": "",
+  "w": [],
+  "p": 15,
+  "x": [],
+  "i": "https://www.amanabank.lk/images/personal/services/visa-debit-card/offers/new-offers-logo/leisure-and-hospitality/sigiriya-jungles-logo.jpg"
+ },
+ {
+  "b": "Amana Bank",
   "m": "Club Hotel Dolphin",
   "o": "15% off all meal plans (BB, HB, FB)",
   "c": "Hotels",
@@ -456,7 +478,7 @@
   "r": [],
   "e": "2026-12-31",
   "v": "20 Dec 2026 to 31 Dec 2026",
-  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply",
+  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply…",
   "l": "Gampaha",
   "w": [],
   "p": 15,
@@ -478,7 +500,7 @@
   "r": [],
   "e": "2026-12-31",
   "v": "20 Dec 2026 to 31 Dec 2026",
-  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply",
+  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply…",
   "l": "Matara",
   "w": [],
   "p": 15,
@@ -500,7 +522,7 @@
   "r": [],
   "e": "2026-12-31",
   "v": "20 Dec 2026 to 31 Dec 2026",
-  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply",
+  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply…",
   "l": "Kalutara",
   "w": [],
   "p": 15,
@@ -522,7 +544,7 @@
   "r": [],
   "e": "2026-12-31",
   "v": "20 Dec 2026 to 31 Dec 2026",
-  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply",
+  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply…",
   "l": "Matale",
   "w": [],
   "p": 15,
@@ -544,7 +566,7 @@
   "r": [],
   "e": "2026-12-31",
   "v": "20 Dec 2026 to 31 Dec 2026",
-  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply",
+  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply…",
   "l": "Matale",
   "w": [],
   "p": 15,
@@ -566,7 +588,7 @@
   "r": [],
   "e": "2026-12-31",
   "v": "20 Dec 2026 to 31 Dec 2026",
-  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply",
+  "d": "The 15% discount is applicable across all meal plans – BB, HB and FB. (room rateshe 15% discount will not be applicable to the special Peak Season Supplements.) Christmas Eve (24 December) and New Year’s Eve (31 December) supplements will also apply…",
   "l": "Badulla",
   "w": [],
   "p": 15,
@@ -1039,30 +1061,6 @@
  },
  {
   "b": "Amana Bank",
-  "m": "Claasic Travels",
-  "o": "LKR 10,000 off air tickets and bookings; 15% off cruises (Prestige cards)",
-  "c": "Travel",
-  "u": "https://www.amanabank.lk/personal/services/visa-debit-card/offers/leisure-and-hospitality.html",
-  "n": [
-   "visa"
-  ],
-  "t": [
-   "debit"
-  ],
-  "r": [],
-  "e": "2026-12-28",
-  "v": "5 Dec 2026 to 28 Dec 2026",
-  "d": "Payment via the Prestige Debit Cards Cannot combine with any other Promotions",
-  "l": "",
-  "w": [],
-  "p": 15,
-  "x": [
-   "Prestige cardholders only"
-  ],
-  "i": "https://www.amanabank.lk/images/classic-travels.webp"
- },
- {
-  "b": "Amana Bank",
   "m": "Aaalam Travels & Tours",
   "o": "Discount on selected international holiday packages",
   "c": "Travel",
@@ -1122,7 +1120,7 @@
   "r": [],
   "e": "2026-12-31",
   "v": "18 Dec 2026 to 31 Dec 2026",
-  "d": "This offer cannot be combined with any other Vision Care promotion or discount. The spectacle discount is applicable only when purchasing a complete spectacle (Frame + Lenses). The offer is not valid for balance payments on orders placed prior to the",
+  "d": "This offer cannot be combined with any other Vision Care promotion or discount. The spectacle discount is applicable only when purchasing a complete spectacle (Frame + Lenses). The offer is not valid for balance payments on orders placed prior to the…",
   "l": "Colombo",
   "w": [],
   "p": 15,
@@ -1209,57 +1207,13 @@
   ],
   "r": [],
   "e": "2026-12-29",
-  "v": "Valid 26 Dec 2026 to 29 Dec 2026",
+  "v": "26 Dec 2026 to 29 Dec 2026",
   "d": "Valid only for Instore Purchases.",
   "l": "Colombo",
   "w": [],
   "p": 25,
   "x": [],
   "i": "https://www.amanabank.lk/images/personal/services/visa-debit-card/offers/new-offers-logo/clothing-and-retail/march/thirteen-thirtyone.webp"
- },
- {
-  "b": "Amana Bank",
-  "m": "La Perfumerie.lk",
-  "o": "30% off for Amana Bank Debit Card Holders",
-  "c": "Health & Beauty",
-  "u": "https://www.amanabank.lk/personal/services/visa-debit-card/offers/clothing-and-retail.html",
-  "n": [
-   "visa"
-  ],
-  "t": [
-   "debit"
-  ],
-  "r": [],
-  "e": "2026-12-25",
-  "v": "Valid 24 Dec 2026 to 25 Dec 2026",
-  "d": "Offer valid only for in-store purchases.",
-  "l": "",
-  "w": [],
-  "p": 30,
-  "x": [],
-  "i": "https://www.amanabank.lk/images/personal/services/visa-debit-card/offers/new-offers-logo/clothing-and-retail/la-perfumerie-logo.jpg"
- },
- {
-  "b": "Amana Bank",
-  "m": "Velona",
-  "o": "15% Off on the bill for Amana Bank Debit card holders (Debit Cards Maximum bill value of LKR 50,000.)",
-  "c": "Fashion",
-  "u": "https://www.amanabank.lk/personal/services/visa-debit-card/offers/clothing-and-retail.html",
-  "n": [
-   "visa"
-  ],
-  "t": [
-   "debit"
-  ],
-  "r": [],
-  "e": "2026-12-22",
-  "v": "21 Dec 2026 to 22 Dec 2026",
-  "d": "The discount will be applicable to all Velona showroom products, excluding Sebamed items and baby accessories, across all Velona showrooms. (Havelock Town / Pelawatte / Moratuwa / Liberty Plaza)",
-  "l": "Colombo",
-  "w": [],
-  "p": 15,
-  "x": [],
-  "i": "https://www.amanabank.lk/images/personal/services/visa-debit-card/offers/new-offers-logo/clothing-and-retail/velona-logo.jpg"
  },
  {
   "b": "Amana Bank",
@@ -1539,28 +1493,6 @@
  },
  {
   "b": "Amana Bank",
-  "m": "ILMY BRIDAL",
-  "o": "30% Off on the total bill for Amana Bank Debit Card Holders",
-  "c": "Fashion",
-  "u": "https://www.amanabank.lk/personal/services/visa-debit-card/offers/clothing-and-retail.html",
-  "n": [
-   "visa"
-  ],
-  "t": [
-   "debit"
-  ],
-  "r": [],
-  "e": "2026-12-25",
-  "v": "1 Dec 2026 to 25 Dec 2026",
-  "d": "",
-  "l": "Ampara",
-  "w": [],
-  "p": 30,
-  "x": [],
-  "i": "https://www.amanabank.lk/images/personal/services/visa-debit-card/offers/new-offers-logo/clothing-and-retail/march/ilmy-bridal.jpg"
- },
- {
-  "b": "Amana Bank",
   "m": "Arabian Fashion",
   "o": "20% Off on the total bill for Amana Bank Debit Card Holders",
   "c": "Fashion",
@@ -1825,30 +1757,6 @@
  },
  {
   "b": "Amana Bank",
-  "m": "MOLLY Fashion",
-  "o": "10% discount on the Bill for Amana bank debit card holders.",
-  "c": "Fashion",
-  "u": "https://www.amanabank.lk/personal/services/visa-debit-card/offers/lifestyle-and-others.html",
-  "n": [
-   "visa"
-  ],
-  "t": [
-   "debit"
-  ],
-  "r": [],
-  "e": "2026-12-28",
-  "v": "28 Dec 2026 only",
-  "d": "Offer cannot be combined with any other Promotion/ discount.",
-  "l": "Kandy, Puttalam, Kurunegala",
-  "w": [],
-  "p": 10,
-  "x": [
-   "Only on 28 Dec 2026"
-  ],
-  "i": "https://www.amanabank.lk/images/personal/services/visa-debit-card/offers/molly_final_logo-2026_page.jpg"
- },
- {
-  "b": "Amana Bank",
   "m": "Bambino Baby Shop",
   "o": "10% Off on the Total Bill.",
   "c": "Other",
@@ -1861,57 +1769,13 @@
   ],
   "r": [],
   "e": "2026-12-30",
-  "v": "Valid 24 Dec 2026 to 30 Dec 2026",
+  "v": "24 Dec 2026 to 30 Dec 2026",
   "d": "",
   "l": "",
   "w": [],
   "p": 10,
   "x": [],
   "i": "https://www.amanabank.lk/images/personal/services/visa-debit-card/offers/bambio.webp"
- },
- {
-  "b": "Amana Bank",
-  "m": "Spring & Summer",
-  "o": "15% OFF on the Bill for Amana Bank Debit Card Holders. Online Code - SSAB15",
-  "c": "Fashion",
-  "u": "https://www.amanabank.lk/personal/services/visa-debit-card/offers/lifestyle-and-others.html",
-  "n": [
-   "visa"
-  ],
-  "t": [
-   "debit"
-  ],
-  "r": [],
-  "e": "2026-12-22",
-  "v": "21 Dec 2026 to 22 Dec 2026",
-  "d": "Offer applies only for in store and website purchases both. Offer excludes Gift Vouchers/Already Discounted Items and Cosmetics Offer cannot be combined with any other Promotion/ discount. Full Payment to be made by Amana Debit Card in order to obtain the…",
-  "l": "Colombo, Galle, Kandy",
-  "w": [],
-  "p": 15,
-  "x": [],
-  "i": "https://www.amanabank.lk/images/personal/services/visa-debit-card/offers/new-offers-logo/clothing-and-retail/spring-and-summer-logo.jpg"
- },
- {
-  "b": "Amana Bank",
-  "m": "Brands Warehouse LK (pvt) ltd",
-  "o": "20% OFF on THE TOTAL BILL for Amana bank Debit card holders",
-  "c": "Fashion",
-  "u": "https://www.amanabank.lk/personal/services/visa-debit-card/offers/lifestyle-and-others.html",
-  "n": [
-   "visa"
-  ],
-  "t": [
-   "debit"
-  ],
-  "r": [],
-  "e": "2026-12-23",
-  "v": "21 Dec 2026 to 23 Dec 2026",
-  "d": "All payments needs to be done only via Amana Debit Card payments only. Offer cannot be combined with any other Promotion / discount.",
-  "l": "Colombo",
-  "w": [],
-  "p": 20,
-  "x": [],
-  "i": "https://www.amanabank.lk/images/personal/services/visa-debit-card/offers/new-offers-logo/lifestyle-and-other/brandsware-logo.png"
  },
  {
   "b": "Amana Bank",
