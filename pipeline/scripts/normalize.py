@@ -106,7 +106,8 @@ def tidy(s):
 def cut(s, n):   # shorten at a whole word, and show that something was left out
     return s if len(s) <= n else s[:n - 1].rsplit(' ', 1)[0].rstrip(' ,;:.(-') + '…'
 
-def norm(n): return re.sub(r'[^a-z0-9]', '', re.sub(r'\b(restaurant|the|colombo|hotel)\b', '', n.lower()))
+def norm(n):   # "Chambers - Park Street Mews" and "Chambers at Park Street Mews" are the same place
+    return re.sub(r'[^a-z0-9]', '', re.sub(r'\b(restaurant|the|colombo|hotel|at|and)\b', '', n.lower()))
 
 def load(n):
     p = f'data_{n}.json'
@@ -137,6 +138,15 @@ def limits(text):
             ds = [v for v in ds if v <= 31 and (yr, mo, v) >= (TODAY.year, TODAY.month, TODAY.day)]
             if ds: left.append(', '.join(map(str, ds)) + ' ' + g.group(2).title())
         if left: out.append('Only on ' + ' & '.join(left))
+    day = r'(\d{1,2})(?:st|nd|rd|th)?\s+%s(?:\s*(20\d\d))?' % LIMMON   # the year is often left off
+    two = re.search(r'%s\s*(?:to|till|-|–)\s*%s\s*(?:&|and|,)\s*%s\s*(?:to|till|-|–)' % (day, day, day), text, re.I)
+    if two:
+        def on(i):
+            d, mon, year = two.group(i, i + 1, i + 2)
+            when = dt.datetime.strptime(f'{d} {mon[:3]} {year or TODAY.year}', '%d %b %Y').date()
+            if not year and abs(when.month - TODAY.month) > 6: when = when.replace(year=TODAY.year + (1 if when < TODAY else -1))
+            return when
+        if on(4) < TODAY < on(7): out.append(f'Starts {on(7).day} {on(7):%b}')
     if re.search(r'new(ly)?[ -](issued |recruited )?(card ?holders?|card ?members?|customers?|cards only)', text, re.I): out.append('New cardholders only')
     return out, last
 
@@ -234,7 +244,7 @@ def nations_trust(amex_keys):
 def hnb():
     for r in load('hnb'):
         s = r['cards']
-        d = r['detail']
+        d = r['detail'].replace('Mondy', 'Monday')   # the bank's typo hid a Monday-only deal
         note = re.sub(r'^Merchant:.*?Offer:\s*', '', d)
         note = re.split(r'Eligibility|Special Terms|HNB INSTAL', note)[0]
         end = dates(r['end'])
@@ -328,6 +338,19 @@ def dfcc():
         elif name.islower(): name = name.title()
         emit('DFCC Bank', name, re.sub(r'(?i)\.?\s*(this )?offer (is )?(valid|applicable) (on|for) (all )?(DFCC|Standard).*$', '', r['offer']), cat, r['url'], nets, types_of(r['cards']), tiers, max(ds) if ds else None, r['valid'], r['offer'])
 
+# Nations Trust publishes many offers twice, on americanexpress.lk and on nationstrust.com,
+# with the name written differently. Town names are not filler: each branch stays separate.
+FILLER = {'the', 'at', 'and', 'by', 'a', 'restaurant', 'hotel', 'spa', 'resort', 'resorts', 'pvt', 'ltd', 'limited', 'plc'}
+
+def same_listing(a, b):
+    """True when an Amex-site record and a nationstrust.com record are one deal for one card."""
+    words = lambda x: set(re.findall(r'[a-z0-9]+', x['m'].lower())) - FILLER
+    money = lambda x: {v.strip(',') for v in re.findall(r'(?:LKR|Rs\.?)\s?([\d,]+)', x['d'])}
+    return (a['b'] == b['b'] == 'Nations Trust Bank' and 'americanexpress.lk' in a['u'] and 'nationstrust.com' in b['u']
+            and words(a) == words(b) and bool(set(a['n']) & set(b['n']))
+            and all(a[k] == b[k] for k in ('p', 'e', 'c', 't', 'r', 'w', 'x'))
+            and (money(a) <= money(b) or money(b) <= money(a)))
+
 def tidy_up():
     seen = {}; final = []
     for x in out:
@@ -344,6 +367,10 @@ def tidy_up():
             y = merged[k]; y['n'] = sorted(set(y['n'] + x['n'])); dropped['same offer, other network'] += 1
         else: merged[k] = x
     final = list(merged.values())
+    amex_site = [x for x in final if x['b'] == 'Nations Trust Bank' and 'americanexpress.lk' in x['u']]
+    for b in list(final):
+        a = next((a for a in amex_site if same_listing(a, b)), None)
+        if a: a['n'] = sorted(set(a['n'] + b['n'])); final.remove(b); dropped['same offer on both Nations Trust sites'] += 1
     # Amana Bank records are collected already in the final shape (scripts/amana.py)
     if os.path.exists('offers_amana.json'):
         final += [r for r in json.load(open('offers_amana.json')) if not r['e'] or r['e'] >= TODAY.isoformat()]

@@ -201,15 +201,14 @@ button.cat.on,.days button.on{box-shadow:0 4px 14px -6px var(--c,var(--acc))}
     <div class="row" id="cats" role="group" aria-label="Category"></div>
   </div>
   <div id="slot" class="js"><div id="panel">
-    <div class="row days" id="days" role="group" aria-label="Day-only deals"></div>
-    <p class="hint" id="dayhint" hidden></p>
+    <div class="row days" id="days" role="group" aria-label="Day"></div>
     <div class="row" id="banks" role="group" aria-label="Bank"></div>
     <div class="row" id="nets" role="group" aria-label="Card network"></div>
     <div class="row" id="types" role="group" aria-label="Credit or debit"></div>
   </div></div>
   <div class="meta js">
-    <span class="muted" id="count" role="status"></span>
-    <div class="tools"><button id="mineBtn"></button><select id="sort" aria-label="Sort offers"><option value="p">Biggest discount</option><option value="e">Ending soonest</option><option value="m">Name A–Z</option></select></div>
+    <span class="muted" id="count" tabindex="-1" role="status"></span>
+    <div class="tools"><button id="specialBtn" type="button"></button><button id="mineBtn"></button><select id="sort" aria-label="Sort offers"><option value="p">Biggest discount</option><option value="e">Ending soonest</option><option value="m">Name A–Z</option></select></div>
   </div>
   <h2 class="sr">Offers</h2>
   <div id="list">__STATIC__</div>
@@ -228,7 +227,7 @@ button.cat.on,.days button.on{box-shadow:0 4px 14px -6px var(--c,var(--acc))}
   <div id="p2" hidden>
     <ol>
       <li><strong>Pick a category</strong>, or search a restaurant, shop or area.</li>
-      <li><strong>Filters</strong> narrows by day, bank or card.</li>
+      <li>You see <strong>today's</strong> offers first. <strong>Filters</strong> picks another day, bank or card.</li>
       <li>Swipe a row, or tap <strong>›</strong>, to see more choices.</li>
     </ol>
     <p><strong>Optional:</strong> tap <strong>Add my cards</strong> to see which card to use. You can browse every offer without it.</p>
@@ -259,6 +258,10 @@ const LOGO=__LOGOS__;
 const CFG=__CFG__;
 const O=JSON.parse(document.getElementById('data').textContent);
 const TODAY=new Date(); TODAY.setHours(0,0,0,0);
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// the coming date for a weekday: today or within the next six days
+const dateFor=day=>new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+(DAYS.indexOf(day)-TODAY.getDay()+7)%7);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const BANKS=CFG.banks.filter(b=>O.some(o=>o.b===b));
 const NET={amex:'American Express',visa:'Visa',mastercard:'Mastercard',jcb:'JCB / LankaPay',knet:'KNET',jaywan:'Jaywan'};
@@ -272,7 +275,7 @@ const bankNets=b=>rule(b).nets||fromData(b,'n');
 const tiersFor=(b,n)=>(rule(b).tiersByNet||{})[n]||rule(b).tiers||['standard',...fromData(b,'r').filter(r=>r!=='standard')];
 const store={get(){try{return JSON.parse(localStorage.getItem(CFG.key+'.cards'))||[]}catch(e){return[]}},set(v){try{localStorage.setItem(CFG.key+'.cards',JSON.stringify(v))}catch(e){}}};
 let cards=store.get();
-const S={cat:CFG.cat??'Dining',bank:'',net:'',type:'',mine:cards.length>0,day:'',q:'',sort:'p',limit:40};
+const S={cat:CFG.cat??'Dining',bank:'',net:'',type:'',mine:cards.length>0,day:DAYS[TODAY.getDay()],special:false,q:'',sort:'p',limit:40};
 const short=b=>rule(b).short||b;
 const label=c=>`${c.b} ${NET[c.n]===c.b?'':NET[c.n]+' '}${c.r==='standard'?'':(TIER[c.r]||c.r)+' '}${c.t}`;
 const fits=(o,c)=>(o.b===c.b||(o.n.length===1&&o.b===NET[o.n[0]]))&&o.n.includes(c.n)&&(c.n==='amex'?c.t==='credit':o.t.includes(c.t))&&(!o.r.length||o.r.includes(c.r));
@@ -309,13 +312,39 @@ function chips(id,title,items,cur,pick){
   }
 }
 function dayRow(){
-  const r=$('days');r.replaceChildren(el('span','lab','Day only'));
-  const add=(v,t,sub)=>{const b=el('button',S.day===v?'on':'');b.append(el('span','',t));if(sub)b.append(el('small','',sub));b.setAttribute('aria-pressed',S.day===v);b.onclick=()=>set('day',v);r.append(b)};
-  add('','All deals');
-  const names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],now=names[new Date().getDay()];
-  for(const n of [...names.slice(1),'Sun'])add(n,n,n===now?'Today':'');
+  const r=$('days');r.replaceChildren(el('span','lab','Day'));
+  const add=(v,t,sub)=>{const b=el('button',S.day===v?'on':'');b.type='button';b.append(el('span','',t));if(sub)b.append(el('small','',sub));b.setAttribute('aria-pressed',S.day===v);b.onclick=()=>set('day',v);r.append(b)};
+  for(let i=0;i<7;i++){   // starting from today, so the chosen day is in view
+    const d=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+i),n=DAYS[d.getDay()];
+    add(n,n,i?`${d.getDate()} ${MONTHS[d.getMonth()]}`:'Today');
+  }
+  add('','All days');
 }
 function set(k,v){S[k]=v;S.limit=40;if(k==='bank'){S.net='';if(v)S.mine=false}render()}
+// the dates named in a label such as "Only on 8, 15 and 31 December", as "Dec 8"
+const listed=s=>[...s.matchAll(/((?:\b\d{1,2}\b(?:\s*(?:,|&|and\b|or\b))*\s*)+)(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/g)].flatMap(m=>m[1].match(/\d+/g).map(d=>m[2]+' '+Number(d)));
+// can this offer be used on this date? end date, start date, listed days and excluded days
+function usableOn(o,date){
+  if(o.e&&o.e<iso(date))return false;
+  const key=MONTHS[date.getMonth()]+' '+date.getDate();
+  for(const x of o.x||[]){
+    if(x.startsWith('Only on')&&!listed(x).includes(key))return false;
+    if(x.startsWith('Not on')&&listed(x).includes(key))return false;
+  }
+  for(const s of [...(o.x||[]),o.d||'']){
+    const m=s.match(/^Starts (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/);
+    if(!m)continue;
+    const month=MONTHS.indexOf(m[2]),gap=month-TODAY.getMonth();   // no year given: take the nearest one
+    if(date<new Date(TODAY.getFullYear()+(gap<-6?1:gap>6?-1:0),month,Number(m[1])))return false;
+  }
+  // "Except Fridays & Saturdays": the rest of the week is fine
+  const not=(o.o+' '+o.d).match(/\bexcept\s+((?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b[\s,&]*(?:and\s+)?)+)/i);
+  if(not&&new RegExp('\\b'+DAYS[date.getDay()],'i').test(not[1]))return false;
+  return true;
+}
+// tied to particular days, not an everyday offer
+const special=o=>o.w.length>0||(o.x||[]).some(x=>x.startsWith('Only on'));
+const dayName=()=>{if(S.day===DAYS[TODAY.getDay()])return 'today';const d=dateFor(S.day);return `${S.day} ${d.getDate()} ${MONTHS[d.getMonth()]}`};
 function matches(o,skipCat){
   if(o.e&&o.e<iso(TODAY))return false;
   if(!skipCat&&S.cat&&o.c!==S.cat)return false;
@@ -326,7 +355,8 @@ function matches(o,skipCat){
     if(S.type&&!o.t.includes(S.type))return false;
     if(S.type==='debit'&&(S.net?S.net==='amex':o.n.every(n=>n==='amex')))return false;   // Amex here is credit only
   }
-  if(S.day&&!o.w.includes(S.day))return false;
+  if(S.day&&!(usableOn(o,dateFor(S.day))&&(!o.w.length||o.w.includes(S.day))))return false;
+  if(S.special&&!special(o))return false;
   if(S.q){const h=(o.m+' '+o.o+' '+o.l+' '+o.d+' '+o.b).toLowerCase();if(!S.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
   return true;
 }
@@ -380,18 +410,20 @@ function render(){
   const m=$('mineBtn');m.hidden=!cards.length;m.className=S.mine?'on':'';m.textContent=S.mine?'✓ Only my cards':'Only my cards';m.setAttribute('aria-pressed',S.mine);
   m.onclick=()=>{S.mine=!S.mine;S.bank=S.net=S.type='';S.limit=40;render()};
   dayRow();
-  const n=[S.day,!S.mine&&S.bank,!S.mine&&S.net,!S.mine&&S.type].filter(Boolean).length;$('filterBtn').textContent=n?`Filters (${n})`:'Filters';
-  const full={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'}[S.day],h=$('dayhint');
-  h.hidden=!S.day;h.textContent=S.day?`Showing only deals limited to certain days, including ${full}. Everyday deals are hidden; choose “All deals” to see them.`:'';
+  const sp=$('specialBtn');sp.className=S.special?'on':'';sp.textContent=S.special?'✓ Day specials only':'Day specials only';sp.setAttribute('aria-pressed',S.special);
+  const n=[S.day!==DAYS[TODAY.getDay()],!S.mine&&S.bank,!S.mine&&S.net,!S.mine&&S.type].filter(Boolean).length;$('filterBtn').textContent=n?`Filters (${n})`:'Filters';
   chips('banks','Bank',S.mine?[]:[['','All'],...BANKS.map(b=>[b,short(b)])],S.bank,v=>set('bank',v));
   const nets=S.bank?bankNets(S.bank):CFG.nets;
   chips('nets','Card',S.mine?[]:[['','All'],...nets.map(n=>[n,NET[n]])],S.net,v=>set('net',v));
   chips('types','Type',S.mine?[]:[['','All'],['credit','Credit'],['debit','Debit']],S.type,v=>set('type',v));
   const res=O.filter(o=>matches(o));
   res.sort((a,b)=>S.sort==='p'?b.p-a.p||a.m.localeCompare(b.m):S.sort==='e'?(a.e||'9999').localeCompare(b.e||'9999')||b.p-a.p:a.m.localeCompare(b.m));
-  $('count').textContent=`${res.length} offer${res.length===1?'':'s'}`;
+  $('count').textContent=`${res.length} offer${res.length===1?'':'s'} ${S.day?'for '+dayName():'on any day'}`;
   const list=$('list');list.replaceChildren(...res.slice(0,S.limit).map(offerEl));
-  if(!res.length){const e=el('div','empty',inScope.length?`Nothing here in ${S.cat}. ${inScope.length} offers in other categories.`:'No offers match. Try removing a filter.');list.append(e)}
+  if(!res.length){
+    const e=el('div','empty',inScope.length?`Nothing here in ${S.cat}. ${inScope.length} offers in other categories.`:'No offers match. Try removing a filter.');
+    if(S.day||S.special){const b=el('button','',S.day?'Show all days':'Show everyday offers too');b.type='button';b.onclick=()=>{S.special=false;set('day','');$('count').focus()};e.append(el('br'),b)}
+    list.append(e)}
   $('more').style.display=res.length>S.limit?'':'none';
   rows.forEach((r,i)=>{r.scrollLeft=left[i];edge(r)});
   if(row&&at>=0){const n=row.querySelectorAll('button')[at];if(n)n.focus({preventScroll:true})}
@@ -441,6 +473,9 @@ $('wb').onchange=$('wn').onchange=form;
 $('add').onclick=()=>{const c={b:$('wb').value,n:$('wn').value,t:$('wt').value,r:$('wr').value};if(!cards.some(x=>label(x)===label(c)))cards.push(c);store.set(cards);S.mine=true;S.bank=S.net=S.type='';mine();render()};
 $('done').onclick=()=>$('wallet').close();
 $('q').oninput=e=>set('q',e.target.value.trim());
+$('specialBtn').onclick=()=>set('special',!S.special);
+// a page left open overnight starts again on the new day
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==TODAY.toDateString())location.reload()});
 $('sort').onchange=e=>set('sort',e.target.value);
 $('more').onclick=()=>{S.limit+=40;render()};
 addEventListener('claude:export',e=>e.detail.setRows('#list',O.map(o=>({Bank:o.b,Merchant:o.m,Offer:o.o,Category:o.c,Cards:o.n.join(', '),Type:o.t.join(', '),Ends:o.e,Link:o.u}))));
