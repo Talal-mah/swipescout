@@ -25,7 +25,7 @@ h3{font-size:inherit;margin:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 header{display:flex;align-items:center;gap:11px;padding:calc(14px + env(safe-area-inset-top)) 0 8px}
-header svg{width:46px;height:46px;border-radius:12px;flex:none}
+header>svg{width:46px;height:46px;border-radius:12px;flex:none}
 header .t{flex:1;min-width:0}
 h1{font-size:21px;margin:0;letter-spacing:-.02em;line-height:1.15}
 h2{font-size:17px;margin:0 0 4px}
@@ -140,7 +140,7 @@ summary{min-height:44px;padding:11px 0;width:max-content;padding-right:24px}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
 h1{font-weight:700;letter-spacing:-.03em}
 h2{letter-spacing:-.018em}
-header svg{border-radius:23%;box-shadow:0 2px 8px -2px rgba(11,107,80,.45)}
+header>svg{border-radius:23%;box-shadow:0 2px 8px -2px rgba(11,107,80,.45)}
 /* controls: filled, instant press feedback */
 button{border:0;background:var(--fill);transition:transform .12s var(--ease),background-color .2s,color .2s;will-change:auto}
 button:active{transform:scale(.96);transition-duration:.06s}
@@ -227,7 +227,8 @@ button.cat.on,.days button.on{box-shadow:0 4px 14px -6px var(--c,var(--acc))}
   <div id="p2" hidden>
     <ol>
       <li><strong>Pick a category</strong>, or search a restaurant, shop or area.</li>
-      <li>You see <strong>today's</strong> offers first. <strong>Filters</strong> picks another day, bank or card.</li>
+      <li>You see <strong>today's</strong> offers first. In <strong>Filters</strong>, choose another day, <strong>All days</strong>, a bank or a card.</li>
+      <li><strong>Day specials only</strong> shows deals that run on certain days or dates.</li>
       <li>Swipe a row, or tap <strong>›</strong>, to see more choices.</li>
     </ol>
     <p><strong>Optional:</strong> tap <strong>Add my cards</strong> to see which card to use. You can browse every offer without it.</p>
@@ -314,11 +315,11 @@ function chips(id,title,items,cur,pick){
 function dayRow(){
   const r=$('days');r.replaceChildren(el('span','lab','Day'));
   const add=(v,t,sub)=>{const b=el('button',S.day===v?'on':'');b.type='button';b.append(el('span','',t));if(sub)b.append(el('small','',sub));b.setAttribute('aria-pressed',S.day===v);b.onclick=()=>set('day',v);r.append(b)};
+  add('','All days');   // first, so it is seen without scrolling
   for(let i=0;i<7;i++){   // starting from today, so the chosen day is in view
     const d=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+i),n=DAYS[d.getDay()];
     add(n,n,i?`${d.getDate()} ${MONTHS[d.getMonth()]}`:'Today');
   }
-  add('','All days');
 }
 function set(k,v){S[k]=v;S.limit=40;if(k==='bank'){S.net='';if(v)S.mine=false}render()}
 // the dates named in a label such as "Only on 8, 15 and 31 December", as "Dec 8"
