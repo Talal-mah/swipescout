@@ -96,7 +96,7 @@ def main(out_path, template_path, config_path=None):
         'CFG': inline_json({k: cfg[k] for k in ('key', 'event', 'banks', 'nets', 'cat', 'tiers', 'rules') if k in cfg}),
         'NBANKS': str(len({r['b'] for r in rows} - {'Visa', 'Mastercard'})),
         'SUPERMARKETS': 'supermarkets, ' if any(r['c'] == 'Supermarkets' for r in rows) else '',
-        'DATE': f'{collected:%d %b %Y}',
+        'DATE': f'{collected:%d %b %Y}', 'APPDATE': f'{dt.date.today():%d %b %Y}',
         'DATA': inline_json(shown, separators=(',', ':')),
         'STATIC': full_list(rows, cfg['banks']) if offline else dining_list(rows),
     }
