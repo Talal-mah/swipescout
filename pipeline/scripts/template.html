@@ -198,7 +198,8 @@ button svg{width:18px;height:18px;flex:none}
 button.icon svg{width:20px;height:20px}
 .tools button,.meta select{min-height:44px}
 .scroller .arrow{height:44px;min-height:44px}
-#clearBtn{font-size:14px;border-radius:14px;margin-right:auto;color:var(--acc)}
+#clearBtn{position:relative;font-size:13px;min-height:30px;height:30px;padding:0 12px;margin:-5px auto -5px 0;border-radius:999px;background:var(--tf);color:var(--mut)}
+#clearBtn::after{content:"";position:absolute;inset:-7px -4px}
 #panel{gap:6px;padding:4px 0 6px}
 @media (min-width:760px){#panel{gap:16px;padding:12px 0 14px}}
 .scroller>.row{margin-left:-3px}
@@ -211,6 +212,15 @@ input,select{caret-color:var(--acc);accent-color:var(--acc)}
 a,summary{text-underline-offset:2px}
 .empty button{margin-top:12px}
 @media (max-width:360px){header .t .muted{font-size:12px}.tools>button{padding:5px 8px}}
+.tag.use{flex:0 1 auto;align-items:center;border:0;border-radius:8px;background:color-mix(in srgb,var(--acc) 11%,var(--card));color:var(--ink);font-weight:500;padding:4px 9px}
+.tag.use svg{width:16px;height:16px;flex:none;color:var(--acc)}
+.tag.use{--n:var(--acc);background:color-mix(in srgb,var(--n) 16%,var(--card));border:1px solid color-mix(in srgb,var(--n) 55%,var(--card))}
+.tag.use svg{color:var(--n)}
+.tag.use.net-amex{--n:#1668c7}.tag.use.net-visa{--n:#1b7f3b}.tag.use.net-mastercard{--n:#c25f00}
+.tag.day{background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:600;gap:5px;align-items:center}
+.tag.day svg{width:14px;height:14px;flex:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.use.net-amex{--n:#6fb1ff}:root:not([data-theme="light"]) .tag.use.net-visa{--n:#5fd081}:root:not([data-theme="light"]) .tag.use.net-mastercard{--n:#ffa54a}:root:not([data-theme="light"]) .tag.day{background:#c4b5fd;border-color:#c4b5fd;color:#1e1033}}
+:root[data-theme="dark"] .tag.use.net-amex{--n:#6fb1ff}:root[data-theme="dark"] .tag.use.net-visa{--n:#5fd081}:root[data-theme="dark"] .tag.use.net-mastercard{--n:#ffa54a}:root[data-theme="dark"] .tag.day{background:#c4b5fd;border-color:#c4b5fd;color:#1e1033}
 </style>
 <style id="nojscss">.js{display:none!important}</style>
 </head>
@@ -311,10 +321,25 @@ const short=b=>rule(b).short||b;
 const label=c=>`${c.b} ${NET[c.n]===c.b?'':NET[c.n]+' '}${c.r==='standard'?'':(TIER[c.r]||c.r)+' '}${c.t}`;
 const fits=(o,c)=>(o.b===c.b||(o.n.length===1&&o.b===NET[o.n[0]]))&&o.n.includes(c.n)&&(c.n==='amex'?c.t==='credit':o.t.includes(c.t))&&(!o.r.length||o.r.includes(c.r));
 const usable=o=>cards.filter(c=>fits(o,c));
+// the bank is already named on the offer, and the level only matters when two saved cards differ by it alone
+function debitRate(o){
+  // the figure just before "debit", with no sentence or list break between them
+  for(const s of [o.o,o.d||'']){
+    const found=[...s.matchAll(/(up to )?(?<![\d.])(\d+(?:\.\d+)?) ?%([^%.,;|()]{0,70}?)debit/gi)].map(m=>[+m[2],!!m[1]]).filter(([r])=>r>0&&r<o.p);
+    if(found.length) return new Set(found.map(f=>f[0])).size===1?(found[0][1]?'up to ':'')+found[0][0]+'% off':'';
+  }
+  return '';
+}
+function useText(o,c){
+  const twin=cards.some(x=>x!==c&&x.b===c.b&&x.n===c.n&&x.t===c.t&&x.r!==c.r);
+  const words=[c.b===o.b?'':c.b,NET[c.n]===c.b&&c.b!==o.b?'':c.n==='amex'?'Amex':NET[c.n],twin&&c.r!=='standard'?TIER[c.r]||c.r:'',c.t];
+  const low=c.t==='debit'&&debitRate(o);
+  return 'Use your '+words.filter(Boolean).join(' ')+' card'+(low?': '+low:'');
+}
 const $=id=>document.getElementById(id);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const svg=p=>{const s=document.createElement('span');s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';return s.firstChild};
-const ICON={prev:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>'};
+const ICON={prev:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>'};
 const CAT={
 '':['var(--c-all)','<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
 'Dining':['var(--c-dining)','<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1.5-4 4.5-4 9h4"/>'],
@@ -353,8 +378,8 @@ function dayRow(){
     add(n,n,i?`${d.getDate()} ${MONTHS[d.getMonth()]}`:'Today');
   }
 }
-const filtered=()=>S.day!==DEF.day||S.special||!!S.q||!!(S.bank||S.net||S.type);
-function clearAll(){Object.assign(S,{day:DEF.day,special:false,q:'',bank:'',net:'',type:'',limit:40});$('q').value='';render();$('count').focus()}
+const filtered=()=>S.mine||S.day!==DEF.day||S.special||!!S.q||!!(S.bank||S.net||S.type);
+function clearAll(){Object.assign(S,{mine:false,day:DEF.day,special:false,q:'',bank:'',net:'',type:'',limit:40});$('q').value='';render();$('count').focus()}
 function set(k,v){S[k]=v;S.limit=40;if(k==='bank'){S.net='';if(v)S.mine=false}render()}
 // the dates named in a label such as "Only on 8, 15 and 31 December", as "Dec 8"
 const listed=s=>[...s.matchAll(/((?:\b\d{1,2}\b(?:\s*(?:,|&|and\b|or\b))*\s*)+)(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/g)].flatMap(m=>m[1].match(/\d+/g).map(d=>m[2]+' '+Number(d)));
@@ -409,10 +434,10 @@ function offerEl(o){
   add(bankImg(o.b));const bank=el('span','',short(o.b));bank.translate=false;add(bank);o.n.forEach(n=>add(netImg(n)));const kind=o.t.join(' + ');add(el('span','',kind.charAt(0).toUpperCase()+kind.slice(1)));
   body.append(by);
   const tags=el('div','tags');
-  for(const c of u) tags.append(el('span','tag use','Use '+label(c)));
+  for(const c of u){const t=el('span','tag use net-'+c.n,useText(o,c));t.prepend(svg(ICON.card));tags.append(t)}
   if(o.r.length) tags.append(el('span','tag warn',o.r.map(r=>TIER[r]||r).join(', ')+' only'));
   for(const x of o.x||[]) tags.append(el('span','tag warn',x));
-  if(o.w.length) tags.append(el('span','tag',o.w.length===5&&!o.w.includes('Sat')?'Weekdays':o.w.join(', ')+' only'));
+  if(o.w.length){const t=el('span','tag day',o.w.length===5&&!o.w.includes('Sat')?'Weekdays':o.w.join(', ')+' only');t.prepend(svg(ICON.cal));tags.append(t)}
   if(!o.e) tags.append(el('span','tag','No end date stated'));
   else{const days=Math.round((new Date(o.e+'T00:00')-TODAY)/864e5);tags.append(el('span','tag'+(days<=10?' warn':''),days<=0?'Ends today':days<=10?`Ends in ${days} day${days>1?'s':''}`:'Until '+fmt(o.e)))}
   body.append(tags);
