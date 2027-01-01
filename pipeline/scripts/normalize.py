@@ -1,5 +1,5 @@
 """Turns each bank's collected data (data_<bank>.json in the current folder) into one offers.json."""
-import html, json, re, datetime as dt, collections, os
+import html, json, re, datetime as dt, collections, os, unicodedata
 TODAY = dt.date.today()
 ALLNETS = {'Commercial Bank': ['visa', 'mastercard'], 'Nations Trust Bank': ['amex', 'mastercard'], 'HNB': ['visa', 'mastercard'],
            'Sampath Bank': ['visa', 'mastercard'], 'Seylan Bank': ['visa', 'mastercard'], 'NDB Bank': ['visa', 'mastercard'],
@@ -107,7 +107,8 @@ def cut(s, n):   # shorten at a whole word, and show that something was left out
     return s if len(s) <= n else s[:n - 1].rsplit(' ', 1)[0].rstrip(' ,;:.(-') + '…'
 
 def norm(n):   # "Chambers - Park Street Mews" and "Chambers at Park Street Mews" are the same place
-    return re.sub(r'[^a-z0-9]', '', re.sub(r'\b(restaurant|the|colombo|hotel|at|and)\b', '', n.lower()))
+    n = unicodedata.normalize('NFKD', n.lower()).encode('ascii', 'ignore').decode()   # "Cloé" is "Cloe"
+    return re.sub(r'[^a-z0-9]', '', re.sub(r'\b(restaurant|the|colombo|hotel|at|and)\b', '', n))
 
 def load(n):
     p = f'data_{n}.json'
@@ -163,6 +164,12 @@ def emit(bank, merchant, offer, cat, url, nets, types, tiers, end, valid, note, 
     cat = {'Supermarket': 'Supermarkets', 'Installments': 'Instalments', 'Electronics & Home': 'Home & Electronics', 'Shopping': 'Other'}.get(cat, cat)
     labels, last = limits(offer + ' . ' + valid + ' . ' + note)
     if last: end = min(end or last, last)   # a one-off deal ends after its last listed day
+    # "Valid from 16th to 23rd January 2027": say when it has not started yet
+    st = re.search(r'\bfrom\s+(\d{1,2})(?:st|nd|rd|th)?\s+(?:(?:to|till|-|–)\s*\d{1,2}(?:st|nd|rd|th)?\s+)?(?:of\s+)?%s\.?,?\s*(20\d\d)?' % LIMMON, valid or '', re.I)
+    if st and not any(x.startswith('Starts') for x in labels + list(extra)):
+        try: first = dt.datetime.strptime(f'{st[1]} {st[2][:3]} {st[3] or TODAY.year}', '%d %b %Y').date()
+        except ValueError: first = None
+        if first and 0 < (first - TODAY).days <= 180: labels.append(f'Starts {first.day} {first:%b}')
     if end and end < TODAY: dropped['expired ' + bank] += 1; return
     pcts = [int(v) if v == int(v) else v for v in (float(x) for x in re.findall(r'(?<![\d.])(\d{1,3}(?:\.\d+)?)\s?%', offer)) if 0 < v <= 100]
     out.append(dict(x=labels + list(extra), b=bank, m=merchant, o=cut(offer, 200), c=cat, u=url, n=nets, t=types, r=tiers,

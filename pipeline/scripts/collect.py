@@ -1,4 +1,4 @@
-import re, html, json, subprocess, sys, concurrent.futures as cf
+import re, html, json, subprocess, sys, concurrent.futures as cf, datetime as dt
 
 UA = "Mozilla/5.0 (Macintosh) Chrome/120"
 
@@ -197,7 +197,11 @@ def dfcc():
     out = []
     for ct in ['credit', 'debit']:
         top = get(base + ct + '-card-offers')
-        cats = sorted(set(h for h in re.findall(r'href="([a-z0-9-]+)"', top)))
+        cats = set(h for h in re.findall(r'href="([a-z0-9-]+)"', top))
+        # pages can drop out of the menu while their offers are still valid, so also visit the ones seen before
+        try: cats |= {r['cat'] for r in json.load(open('data_dfcc.json')) if r['cards'] == f'DFCC {ct.title()} Cards'}
+        except (OSError, ValueError): pass
+        cats = sorted(cats)
         for c, s in zip(cats, pmap(lambda c: get(base + c), cats)):
             for block in s.split('class="cardOfferItem')[1:]:
                 text = one(r'class="cardOfferText">(.*?)</p>', block)
@@ -208,8 +212,34 @@ def dfcc():
                                valid=one(r'class="cardOfferValid">(.*?)</p>', block)))
     return out
 
+def sampath():
+    # The site's own API: it needs the locale and platform headers, and a browser user agent.
+    base = 'https://www.sampath.lk/api/'
+    def api(path):
+        return json.loads(subprocess.run(['curl', '-s', '-m', '40', '-A', UA, '-H', 'locale: en', '-H', 'platform: web',
+                                          base + path], capture_output=True).stdout)
+    out = []
+    for c in [c['value'] for c in api('offer-catergories') if c.get('enable')]:
+        for d in api(f'card-promotions?category={c}&page_number=1&size=300')['data']:
+            box = {b['title']: clean(b['description']) for b in d.get('cards_new') or []}
+            period = box.get('Promotional Period') or clean(d.get('promotion_details'))
+            period = re.split(r'Room Types?\s*:|Blackout|Not valid', period)[0]
+            period = re.sub(r'^.*?Promotion(?:al)? Period\s*[:\u2013-]?\s*', '', period).strip(' .')
+            terms = clean(d.get('terms_and_conditions'))
+            m = re.search(r'(?:not (?:be )?(?:valid|applicable) (?:on|from)|blackout dates?\s*[:\u2013-])\s*((?=[^.]{0,20}\d)[^.]{5,80})', terms, re.I)
+            row = ['SP', d['id'], c, clean(d['company_name']), clean(d.get('short_discount') or d.get('discounts')),
+                   clean(d.get('short_description')), period[:160], d.get('expire_on') or '', clean(d.get('city'))]
+            labels = ['Not on ' + re.sub(r'\s+\d{1,2}$', '', m.group(1).strip())[:60]] if m else []
+            start = re.match(r'(?:Valid )?from (\d{1,2})(?:st|nd|rd|th)? +([A-Z][a-z]{2})\w* +(20\d\d)', period, re.I)
+            if start and dt.datetime.strptime(' '.join(start.groups()).title(), '%d %b %Y').date() > dt.date.today():
+                labels.append(f'Starts {int(start[1])} {start[2].title()}')
+            if labels: row.append(labels)
+            if row[4].startswith('Win '): continue   # a raffle, not a discount
+            out.append(row)
+    return out
+
 if __name__ == '__main__':
     for name in sys.argv[1:]:
         rows = globals()[name]()
         json.dump(rows, open(f'data_{name}.json', 'w'), ensure_ascii=False)
-        print(name, len(rows), 'dining-ish:', sum(bool(re.search('din|restaur', r['cat'], re.I)) for r in rows), flush=True)
+        print(name, len(rows), flush=True)
